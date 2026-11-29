@@ -1,0 +1,18 @@
+# Hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# File tạm của Office
+~$*
+*.tmp
+
+# Bí mật & dữ liệu cá nhân (KHÔNG đưa lên Git)
+.env
+.env.*
+*.key
+**/DuLieuCaNhan/
+**/private/
+
+# Claude cục bộ
+.claude/settings.local.json
