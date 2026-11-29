@@ -4,6 +4,12 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 02_SanPham/02_BangGiaGoiCotLoi | v0.1 | Claude | 4 gói cốt lõi dễ làm, chi phí thấp; công thức giá; dịch vụ cộng thêm; phụ phí theo 3 mức bệnh viện và phiếu khảo sát xếp mức; mô tả cho khách bằng lời dễ hiểu, lời đọc mẫu qua điện thoại |
+| 2026-11-29 | CLAUDE.md | v1.9 | Claude | Mục 2.2 trỏ sang bảng giá gói cốt lõi |
+| 2026-11-29 | 02_SanPham/02_DanhMucDichVu | v0.2 | Claude | Thêm 18 gói trả trước tháng, quý, năm; ưu tiên thẻ thành viên và phí doanh nghiệp (tiền thuộc công ty); quy tắc giữ tiền công CTV và quỹ hoàn tiền 30%; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | CLAUDE.md | v1.8 | Claude | Trỏ sang danh mục dịch vụ v0.2 |
+| 2026-11-29 | 02_SanPham/02_DanhMucDichVu | v0.1 | Claude | Danh mục 20 dịch vụ phi y tế theo hành trình điều trị: công việc CTV, thời lượng, giá đề xuất (giả định), phần CTV nhận, biên nền tảng, thứ tự triển khai |
+| 2026-11-29 | CLAUDE.md | v1.7 | Claude | Mục 2.2 trỏ sang danh mục 20 dịch vụ |
 | 2026-11-29 | 07_TaiChinh/07_MoHinhHoaVonTinhGon | v0.1 | Claude | Mô hình tài chính tinh gọn: đầu tư ban đầu ≈ 55 triệu (tổng chuẩn bị 127 triệu), hoà vốn bậc đầu ≈ 193 đơn/tháng, hoàn vốn tháng 13 (kịch bản cơ sở, giả định); kèm công cụ tính |
 | 2026-11-29 | CLAUDE.md | v1.6 | Claude | Mục 6 trỏ sang mô hình hoà vốn tinh gọn |
 | 2026-11-29 | 03_KyThuat/src/server (mật khẩu demo) | v0.2.3 | Claude | Sửa lỗi không vào được bản demo: thay hộp hỏi mật khẩu của trình duyệt (không hiện trong Zalo, Facebook, app Claude) bằng trang nhập mật khẩu riêng, giới hạn 10 lần thử/10 phút |

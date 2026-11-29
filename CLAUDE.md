@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.6 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.9 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -46,6 +46,10 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 | Người nước ngoài | Expat, khách du lịch y tế | Hỗ trợ ngôn ngữ, phiên dịch cơ bản |
 
 ### 2.2 Danh mục dịch vụ (theo hành trình điều trị)
+
+> Danh mục chi tiết 20 dịch vụ, 18 gói trả trước tháng/quý/năm, mô tả công việc và giá đề xuất: [02_SanPham/02_DanhMucDichVu_v0.2_20261129.md](02_SanPham/02_DanhMucDichVu_v0.2_20261129.md)
+>
+> Bảng giá 4 gói cốt lõi, dịch vụ cộng thêm, phụ phí theo mức bệnh viện, lời mô tả dễ hiểu cho khách: [02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md](02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md)
 
 **A. Trước điều trị**
 - A1. Đặt lịch khám online, tư vấn chọn khoa/bệnh viện phù hợp (thông tin hành chính, không tư vấn y khoa).
