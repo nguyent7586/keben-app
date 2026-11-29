@@ -4,6 +4,7 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 11_XuatFile | — | Claude | Xuất PDF 7 tài liệu hiện hành (02 định hướng website, danh mục dịch vụ v0.2, bảng giá gói cốt lõi; 03 kiến trúc, hướng dẫn triển khai; 06 nhận diện thương hiệu; 07 mô hình hoà vốn) để lưu trữ, đọc lại |
 | 2026-11-29 | 02_SanPham/02_BangGiaGoiCotLoi | v0.1 | Claude | 4 gói cốt lõi dễ làm, chi phí thấp; công thức giá; dịch vụ cộng thêm; phụ phí theo 3 mức bệnh viện và phiếu khảo sát xếp mức; mô tả cho khách bằng lời dễ hiểu, lời đọc mẫu qua điện thoại |
 | 2026-11-29 | CLAUDE.md | v1.9 | Claude | Mục 2.2 trỏ sang bảng giá gói cốt lõi |
 | 2026-11-29 | 02_SanPham/02_DanhMucDichVu | v0.2 | Claude | Thêm 18 gói trả trước tháng, quý, năm; ưu tiên thẻ thành viên và phí doanh nghiệp (tiền thuộc công ty); quy tắc giữ tiền công CTV và quỹ hoàn tiền 30%; v0.1 chuyển vào _versions/ |

@@ -46,4 +46,11 @@ Ghi mới nhất lên trên.
 
 | Ngày xuất | File xuất | Định dạng | Từ file gốc | Người yêu cầu | Mục đích / Gửi cho |
 |---|---|---|---|---|---|
+| 2026-11-29 | [07_MoHinhHoaVonTinhGon_v0.1_20261129.pdf](07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.pdf) | PDF (A4, 7 trang) | [07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md](../07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [06_NhanDienThuongHieu_v0.1_20261129.pdf](06_Marketing/06_NhanDienThuongHieu_v0.1_20261129.pdf) | PDF (A4, 3 trang) | [06_Marketing/06_NhanDienThuongHieu_v0.1_20261129.md](../06_Marketing/06_NhanDienThuongHieu_v0.1_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [03_HuongDanTrienKhai_v0.1_20261129.pdf](03_KyThuat/03_HuongDanTrienKhai_v0.1_20261129.pdf) | PDF (A4, 4 trang) | [03_KyThuat/03_HuongDanTrienKhai_v0.1_20261129.md](../03_KyThuat/03_HuongDanTrienKhai_v0.1_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [03_KienTrucUngDung_v0.2_20261129.pdf](03_KyThuat/03_KienTrucUngDung_v0.2_20261129.pdf) | PDF (A4, 7 trang) | [03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md](../03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [02_BangGiaGoiCotLoi_v0.1_20261129.pdf](02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.pdf) | PDF (A4, 7 trang) | [02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md](../02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [02_DanhMucDichVu_v0.2_20261129.pdf](02_SanPham/02_DanhMucDichVu_v0.2_20261129.pdf) | PDF (A4, 10 trang) | [02_SanPham/02_DanhMucDichVu_v0.2_20261129.md](../02_SanPham/02_DanhMucDichVu_v0.2_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
+| 2026-11-29 | [02_DinhHuongWebsite_v1.0_20261129.pdf](02_SanPham/02_DinhHuongWebsite_v1.0_20261129.pdf) | PDF (A4, 12 trang) | [02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md](../02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md) | Trưởng dự án | Lưu trữ, đọc lại |
 | 2026-11-29 | [01_LoTrinhKhoiNghiep_v1.0_20261129.pdf](01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.pdf) | PDF (A4, 12 trang) | [01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md](../01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md) | Trưởng dự án | Đọc/in tham khảo |
