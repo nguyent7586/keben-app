@@ -1,0 +1,199 @@
+# Kiến trúc & hướng dẫn ứng dụng "Kề Bên" (MVP)
+
+> **Phiên bản:** v0.1 (bản nháp kỹ thuật, chưa duyệt) · **Ngày:** 2026-11-29 · **Mục:** 03_KyThuat
+> **Mã nguồn:** [`03_KyThuat/src/`](src/) · **Tên app:** "Kề Bên" là tên tạm (đổi trong `server` biến `APP_NAME` và `mobile/app.json`)
+> **Liên quan:** [CLAUDE.md](../CLAUDE.md) · [Lộ trình khởi nghiệp](../01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md) · [Định hướng website & pháp lý](../02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md)
+
+---
+
+## 1. Tổng quan
+
+Một mã nguồn duy nhất chạy trên **iOS, Android và Web**, gồm 3 vai trò trong cùng một app:
+
+| Vai trò | Dùng để | Màn hình chính |
+|---|---|---|
+| **Khách hàng** (người bệnh / người nhà / đặt hộ) | Đặt người hỗ trợ, theo dõi, nhắn tin, đánh giá | Trang chủ · Đơn của tôi · Người bệnh · Tài khoản |
+| **Cộng tác viên (CTV)** | Nhận đơn, cập nhật tiến trình, xem thu nhập | Đơn mới · Việc của tôi · Thu nhập · Hồ sơ |
+| **Quản trị / Điều phối** | Theo dõi KPI, phân công, duyệt CTV, xử lý khiếu nại | Tổng quan · Đơn hàng · Cộng tác viên · Khiếu nại |
+
+Vai trò được xác định theo tài khoản (số điện thoại). Sau khi đăng nhập, app tự đưa người dùng đến đúng khu vực.
+
+### Tham khảo từ các ứng dụng trên thị trường
+| Học từ | Áp dụng trong app |
+|---|---|
+| bTaskee, JupViec | Danh mục dịch vụ có giá niêm yết, đặt theo giờ/ca, phụ phí cuối tuần, chọn lại người quen (yêu thích), tip, đánh giá theo thẻ |
+| Grab | Trạng thái đơn theo bước (thanh tiến trình), CTV bật/tắt nhận đơn, nhận đơn kiểu "ai nhận trước", chống nhận trùng, nhắn tin trong đơn |
+| Ứng dụng chăm sóc người cao tuổi quốc tế (mô hình companion care) | Hồ sơ người bệnh lưu sẵn, khả năng đi lại, lưu ý chăm sóc, nhật ký cập nhật cho người nhà, huy hiệu xác minh của CTV |
+| Riêng cho lĩnh vực bệnh viện | Chia dịch vụ theo hành trình trước/trong/sau điều trị, chọn bệnh viện, ranh giới phi y tế hiển thị khắp app, đặt hộ có xác nhận đồng ý của người bệnh |
+
+---
+
+## 2. Kiến trúc
+
+```
+┌──────────────────────────────┐        HTTPS/JSON        ┌───────────────────────────┐
+│  App (Expo / React Native)    │ ───────────────────────▶ │  API (Node.js + Express)   │
+│  iOS · Android · Web          │ ◀─────────────────────── │  /api/...                  │
+│  src/app  (Expo Router)       │   Bearer token (HMAC)    │  src/routes/*              │
+└──────────────────────────────┘                          └─────────────┬─────────────┘
+                                                                         │
+                                                               ┌─────────▼─────────┐
+                                                               │ SQLite (node:sqlite)│
+                                                               │ → PostgreSQL khi lên │
+                                                               │   môi trường thật    │
+                                                               └────────────────────┘
+```
+
+| Thành phần | Công nghệ | Lý do chọn |
+|---|---|---|
+| App | **Expo SDK 58**, React Native 0.88, Expo Router, TypeScript | 1 mã nguồn cho 3 nền tảng; build & phát hành qua EAS không cần máy Mac riêng |
+| API | **Node.js ≥ 24**, Express 5, TypeScript (Node chạy trực tiếp, không cần bước build) | Ít phụ thuộc, dễ bảo trì |
+| CSDL | SQLite tích hợp sẵn trong Node (`node:sqlite`) | Không cần cài thêm khi phát triển; lược đồ SQL chuẩn để chuyển PostgreSQL |
+| Đăng nhập | OTP qua số điện thoại, token ký HMAC-SHA256, hạn 30 ngày | Người Việt quen đăng nhập bằng SĐT, không cần mật khẩu |
+| Lưu token trên máy | `expo-secure-store` (iOS/Android), `localStorage` (web) | Mã hóa trên điện thoại |
+
+### Cấu trúc thư mục mã nguồn
+```
+03_KyThuat/src/
+├── server/
+│   ├── src/
+│   │   ├── index.ts        ← khởi tạo API, bảo mật header, giới hạn gửi OTP, xử lý lỗi
+│   │   ├── db.ts           ← lược đồ CSDL (14 bảng)
+│   │   ├── auth.ts         ← OTP, token, phân quyền theo vai trò
+│   │   ├── pricing.ts      ← tính giá, phụ phí, ưu đãi, phí hủy
+│   │   ├── views.ts        ← dữ liệu đơn theo quyền người xem (che dữ liệu sức khỏe)
+│   │   ├── seed.ts         ← dữ liệu mẫu: 10 bệnh viện, 7 dịch vụ, tài khoản thử
+│   │   └── routes/         ← auth · catalog · customer · helper · admin
+│   └── test/flow.test.ts   ← kiểm thử tự động toàn luồng
+└── mobile/
+    └── src/
+        ├── app/            ← mỗi file là một màn hình (Expo Router)
+        │   ├── customer/   ← tab của khách hàng
+        │   ├── helper/     ← tab của CTV
+        │   ├── admin/      ← tab của quản trị
+        │   ├── book/[serviceId].tsx, booking/[id].tsx, chat/[id].tsx, review/[id].tsx …
+        ├── components/     ← giao diện dùng chung (nút, thẻ, tiến trình, giá…)
+        └── lib/            ← gọi API, đăng nhập, định dạng, kiểu dữ liệu
+```
+
+---
+
+## 3. Chức năng đã có (v0.1)
+
+### Khách hàng
+- Đăng nhập OTP; màn hình **đồng ý điều khoản & xử lý dữ liệu** (tách riêng từng mục, không tích sẵn).
+- Trang chủ: dịch vụ chia theo **trước / trong / sau điều trị**, đơn đang diễn ra, nút gọi tổng đài.
+- Chi tiết dịch vụ: bao gồm / **không bao gồm** (ranh giới phi y tế), phụ phí.
+- Hồ sơ người bệnh: quan hệ, năm sinh, khả năng đi lại, lưu ý chăm sóc (chỉ lưu khi đã đồng ý dữ liệu sức khỏe), **xác nhận đồng ý khi đặt hộ**.
+- Đặt dịch vụ: chọn bệnh viện, người bệnh, ngày (14 ngày tới), giờ, thời lượng, điểm hẹn, ghi chú, chọn người hỗ trợ yêu thích, phương thức thanh toán, mã ưu đãi; **báo giá trực tiếp** từ máy chủ.
+- Theo dõi đơn: thanh tiến trình 5 bước, nhật ký cập nhật, thông tin người hỗ trợ (huy hiệu xác minh, đánh giá), tự cập nhật 10 giây/lần.
+- Nhắn tin trong đơn (có câu trả lời nhanh), hủy đơn theo chính sách phí, đánh giá + thẻ + tip + thêm yêu thích, gửi khiếu nại.
+- Tài khoản: sửa thông tin, bật/tắt đồng ý, **tải về dữ liệu cá nhân**, **xóa tài khoản**, chính sách.
+
+### Cộng tác viên
+- Danh sách đơn mới (lọc theo bệnh viện đăng ký, đơn khách chọn đích danh), **chỉ thấy tuổi ước lượng và khả năng đi lại** trước khi nhận.
+- Nhận đơn (chống 2 người nhận cùng lúc, chống trùng lịch), cập nhật: đang đến → check-in → hoàn thành; gửi cập nhật tiến trình cho người nhà; gọi khách; nhắn tin.
+- Thu nhập hôm nay / 7 ngày / tháng / tổng, kể cả tip; điểm đánh giá, cấp bậc.
+- Hồ sơ: bật/tắt nhận đơn, chọn bệnh viện hoạt động, giới thiệu bản thân, quy tắc ứng xử.
+
+### Quản trị / Điều phối
+- Tổng quan KPI: đơn mới, chờ ghép, đang thực hiện, CTV trực tuyến, GMV, doanh thu nền tảng, tỉ lệ hủy, điểm đánh giá, tỉ lệ khách quay lại, khiếu nại mở, CTV chờ duyệt.
+- Danh sách đơn theo trạng thái; mở đơn để **phân công CTV**, cập nhật thanh toán, hủy.
+- Quản lý CTV: tạo hồ sơ, đánh dấu đã xác minh lý lịch tư pháp / khám sức khỏe, đổi cấp bậc, kích hoạt (**bị chặn nếu chưa xác minh đủ**), tạm khóa.
+- Xử lý khiếu nại: nhận xử lý, phản hồi, đóng.
+
+### Quy tắc nghiệp vụ (theo CLAUDE.md và lộ trình)
+| Quy tắc | Giá trị hiện tại | Sửa ở |
+|---|---|---|
+| Phí nền tảng | 22% giá trị đơn trước ưu đãi (ưu đãi do nền tảng chịu) | `server/src/pricing.ts` |
+| Phụ phí | Ca đêm 20:00–05:59 +20% · Cuối tuần +10% · Đặt gấp < 3 giờ +15% | `pricing.ts` |
+| Đặt trước tối thiểu | 60 phút | `pricing.ts` |
+| Phí hủy | Chưa có người nhận hoặc ≥ 6 giờ: 0% · 2–6 giờ: 20% · < 2 giờ: 50% | `pricing.ts` |
+| Giá dịch vụ | Theo bảng giá giả định CLAUDE.md mục 6.2 | `server/src/seed.ts` (sau này: trang quản trị) |
+| Mã ưu đãi mẫu | `CHAOBAN` (30% đơn đầu, tối đa 100.000đ), `ANTAM10` | `seed.ts` |
+
+---
+
+## 4. Tuân thủ pháp lý đã cài đặt trong app
+
+| Yêu cầu (xem 02_SanPham mục 6) | Cách app xử lý |
+|---|---|
+| Đồng ý rõ ràng, tách theo mục đích | Màn hình đồng ý riêng; lưu lịch sử đồng ý kèm phiên bản chính sách (bảng `consents`) |
+| Dữ liệu sức khỏe là dữ liệu nhạy cảm | Chỉ lưu lưu ý chăm sóc khi người dùng bật "xử lý dữ liệu sức khỏe"; CTV chỉ xem khi **đang phụ trách đơn**, mất quyền xem khi đơn kết thúc |
+| Đặt hộ | Bắt buộc xác nhận người bệnh/người đại diện đã đồng ý trước khi đặt |
+| Quyền của chủ thể dữ liệu | Tải về dữ liệu (`GET /me/export`), rút lại đồng ý, xóa tài khoản (ẩn danh hóa, giữ đơn cho kế toán) |
+| Phạm vi phi y tế, không làm "cò" | Thông báo phạm vi ở đăng nhập, trang chủ, chi tiết dịch vụ; mục "không bao gồm" từng dịch vụ; quy tắc ứng xử CTV |
+| Minh bạch giá, chính sách hủy | Báo giá chi tiết từng dòng trước khi đặt; chính sách hủy hiển thị khi hủy |
+| Giải quyết khiếu nại | Kênh khiếu nại trong app, trạng thái xử lý, phản hồi |
+| Quy trình CTV 7 bước | Không thể kích hoạt CTV khi chưa xác minh lý lịch tư pháp và sức khỏe |
+| Nhật ký thao tác | Bảng `audit_logs` ghi đăng nhập, đặt/hủy đơn, phân công, duyệt CTV… |
+| Bảo mật cơ bản | Token ký HMAC, so sánh an toàn thời gian, khóa OTP sau 5 lần sai, giới hạn gửi OTP, giới hạn dung lượng request, header bảo mật |
+
+> ⚠️ Đây là các cơ chế kỹ thuật hỗ trợ tuân thủ, **không thay thế** việc luật sư rà soát, đăng ký/thông báo với Bộ Công Thương và hồ sơ đánh giá tác động xử lý dữ liệu.
+
+---
+
+## 5. Cách chạy thử trên máy
+
+Yêu cầu: **Node.js 24 trở lên** (đã thử với Node 26).
+
+**Bước 1 — Chạy API** (cửa sổ thứ nhất):
+```powershell
+cd "03_KyThuat/src/server"; npm install; npm start
+```
+API chạy ở `http://localhost:4000/api`. Lần đầu tự tạo dữ liệu mẫu trong `server/data/app.db`. Muốn làm sạch dữ liệu: `npm run seed`.
+
+**Bước 2 — Chạy app** (cửa sổ thứ hai):
+```powershell
+cd "03_KyThuat/src/mobile"; npm install; npx expo start
+```
+- Nhấn `w` để mở bản **web** trên trình duyệt.
+- Trên **điện thoại thật**: cài app **Expo Go**, quét mã QR. Điện thoại và máy tính cùng mạng Wi-Fi, và đặt địa chỉ API bằng IP máy tính:
+  ```powershell
+  $env:EXPO_PUBLIC_API_URL = "http://<IP-máy-tính>:4000/api"; npx expo start
+  ```
+
+**Tài khoản thử nghiệm** (môi trường phát triển hiển thị mã OTP ngay trên màn hình):
+| Vai trò | Số điện thoại |
+|---|---|
+| Quản trị | 0900000001 |
+| Khách hàng | 0900000002 (hoặc bất kỳ số mới nào → tự tạo tài khoản khách) |
+| CTV đã kích hoạt | 0900000011, 0900000012 |
+| CTV chờ duyệt | 0900000013 |
+
+**Kiểm thử tự động API:**
+```powershell
+cd "03_KyThuat/src/server"; npm test
+```
+
+---
+
+## 6. Kết quả kiểm thử (2026-11-29)
+- Kiểm thử tự động API: **3/3 kịch bản đạt** (luồng đầy đủ đặt → nhận → thực hiện → hoàn thành → đánh giá; hủy đơn, phân quyền, quản trị, xuất/xóa dữ liệu; khóa OTP).
+- Typecheck TypeScript app: không lỗi. Build web production (`expo export`): thành công.
+- Chạy thử trên trình duyệt (khung điện thoại 375×812): đăng nhập OTP → đồng ý → tạo hồ sơ người bệnh → đặt đơn → CTV nhận đơn (thông tin bị ẩn trước khi nhận) → đang đến → check-in → gửi cập nhật → hoàn thành → bảng KPI quản trị tính đúng GMV và doanh thu 22%.
+- **Chưa thử** trên iOS/Android thật hoặc máy ảo (cần Expo Go hoặc EAS build).
+
+---
+
+## 7. Những việc còn lại trước khi ra mắt thật
+
+| Hạng mục | Việc cần làm | Ưu tiên |
+|---|---|---|
+| SMS OTP | Kết nối nhà cung cấp SMS/Zalo ZNS (hiện chỉ hiển thị mã ở môi trường thử) | Bắt buộc |
+| Máy chủ | Thuê máy chủ, HTTPS, PostgreSQL, sao lưu hằng ngày; đặt `NODE_ENV=production`, `AUTH_SECRET`, `CORS_ORIGIN` | Bắt buộc |
+| Thanh toán | Tích hợp VietQR/cổng thanh toán, ví điện tử; đối soát; hóa đơn điện tử | Bắt buộc |
+| Thông báo đẩy | Expo Notifications: đơn mới cho CTV, trạng thái đơn cho khách | Cao |
+| Check-in thật | GPS + ảnh tại bệnh viện (expo-location, expo-image-picker), lưu ảnh an toàn | Cao |
+| Phát hành | EAS Build, tài khoản Apple Developer & Google Play (tên công ty), chính sách quyền riêng tư công khai | Bắt buộc |
+| Pháp lý | Đăng ký/thông báo TMĐT với cơ quan quản lý; luật sư duyệt điều khoản; hồ sơ đánh giá tác động dữ liệu | Bắt buộc |
+| Quản trị | Sửa giá, dịch vụ, bệnh viện, mã ưu đãi trên trang quản trị; xuất báo cáo | Trung bình |
+| Đa ngôn ngữ | Tiếng Anh cho Việt kiều, người nước ngoài | Trung bình |
+| Gói tháng & B2B | Gói tái khám định kỳ, tài khoản doanh nghiệp chi trả | Trung bình |
+| Bảo mật | Kiểm thử xâm nhập, giới hạn tần suất toàn hệ thống, giám sát lỗi | Cao |
+| Thời gian thực | Thay cơ chế tự tải lại định kỳ bằng WebSocket khi số đơn lớn | Thấp |
+
+## Lịch sử phiên bản
+| Phiên bản | Ngày | Thay đổi |
+|---|---|---|
+| v0.1 | 2026-11-29 | Bản đầu: MVP 3 vai trò, API + app đa nền tảng, kiểm thử tự động và chạy thử web |

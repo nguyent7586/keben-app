@@ -1,0 +1,218 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { MOBILITY, PAYMENT, RELATION, STATUS_COLOR, dateTime, money } from '@/lib/format';
+import type { Booking } from '@/lib/types';
+import { HelperBox, PriceBox, Progress, Stars, Timeline } from '@/components/domain';
+import { Badge, Banner, Button, C, Card, Chips, Divider, Field, H, Loading, Row, Screen, T, callPhone, confirm, useAction, useLoad } from '@/components/ui';
+
+const ADVANCE_LABEL: Record<string, string> = {
+  assigned: '🚶 Bắt đầu di chuyển đến điểm hẹn',
+  on_the_way: '📍 Đã đến — bắt đầu hỗ trợ (check-in)',
+  in_progress: '✅ Hoàn thành dịch vụ',
+};
+
+export default function BookingDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { me, config } = useAuth();
+  const role = me?.user.role;
+  const { data: b, setData, error, refreshing, refresh } = useLoad(() => api<Booking>(`/bookings/${id}`), [id], 10000);
+  const [update, setUpdate] = useState('');
+  const a = useAction();
+
+  if (!b) return error ? <Banner kind="error">{error}</Banner> : <Loading />;
+  const act = (fn: () => Promise<Booking>) => a.run(async () => setData(await fn()));
+
+  const cancel = async () => {
+    const ok = await confirm('Hủy đơn?', `Phí hủy (nếu có) theo chính sách:\n${config?.cancelPolicy.join('\n')}`, 'Hủy đơn');
+    if (ok) act(() => api(`/bookings/${b.id}/cancel`, { body: { reason: role === 'admin' ? 'Điều phối hủy' : 'Khách hủy' } }));
+  };
+
+  return (
+    <Screen onRefresh={refresh} refreshing={refreshing}>
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Badge label={b.statusLabel} color={STATUS_COLOR[b.status]} />
+          <T size="xs" color={C.muted}>
+            Mã đơn {b.code}
+          </T>
+        </Row>
+        <T size="lg" bold style={{ marginTop: 8 }}>
+          {b.service.icon} {b.service.name}
+        </T>
+        <T color={C.muted}>{b.hospital.name}</T>
+        <T size="sm" color={C.muted}>
+          {b.hospital.address}
+        </T>
+        <T bold style={{ marginTop: 6 }}>
+          🕐 {dateTime(b.startAt)} · {b.hours} giờ
+        </T>
+        {b.meetingPoint ? <T size="sm">📍 Điểm hẹn: {b.meetingPoint}</T> : null}
+        <Progress status={b.status} />
+        {b.cancel ? (
+          <Banner kind="error">
+            Đơn đã hủy ({b.cancel.by === 'admin' ? 'bởi điều phối' : 'bởi khách'}). Lý do: {b.cancel.reason}
+            {b.cancel.fee ? ` · Phí hủy ${money(b.cancel.fee)}` : ' · Không mất phí'}
+          </Banner>
+        ) : null}
+      </Card>
+
+      {a.error ? <Banner kind="error">{a.error}</Banner> : null}
+
+      {/* Hành động của CTV */}
+      {role === 'helper' && b.can.accept ? (
+        <Card>
+          <T bold>Nhận đơn này?</T>
+          <T size="sm" color={C.muted} style={{ marginBottom: 10 }}>
+            Thu nhập dự kiến {money(b.price.helperEarning)}. Thông tin liên hệ và lưu ý chăm sóc sẽ hiển thị sau khi nhận.
+          </T>
+          <Button title="Nhận đơn" loading={a.busy} onPress={() => act(() => api(`/helper/jobs/${b.id}/accept`, { body: {} }))} />
+        </Card>
+      ) : null}
+      {role === 'helper' && b.can.advance ? (
+        <Card>
+          <Button title={ADVANCE_LABEL[b.status]} loading={a.busy} onPress={() => act(() => api(`/helper/jobs/${b.id}/advance`, { body: {} }))} />
+          {['on_the_way', 'in_progress'].includes(b.status) ? (
+            <View style={{ marginTop: 14 }}>
+              <Field label="Cập nhật cho người nhà" value={update} onChangeText={setUpdate} placeholder="Ví dụ: Đã lấy số 125, chờ khám phòng 12" multiline />
+              <Button
+                title="Gửi cập nhật"
+                variant="secondary"
+                disabled={!update.trim()}
+                onPress={() =>
+                  act(async () => {
+                    const r = await api<Booking>(`/helper/jobs/${b.id}/update`, { body: { message: update } });
+                    setUpdate('');
+                    return r;
+                  })
+                }
+              />
+            </View>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {/* Người hỗ trợ */}
+      {b.helper && role !== 'helper' ? (
+        <>
+          <H>Người hỗ trợ</H>
+          <HelperBox h={b.helper} onPress={() => router.push(`/helper-profile/${b.helper!.id}`)} />
+        </>
+      ) : null}
+
+      {b.can.chat ? (
+        <Row style={{ marginBottom: 12 }}>
+          <Button title="💬 Nhắn tin" variant="secondary" style={{ flex: 1 }} onPress={() => router.push(`/chat/${b.id}`)} />
+          {role === 'helper' && b.customer ? <Button title="📞 Gọi khách" variant="secondary" style={{ flex: 1 }} onPress={() => callPhone(b.customer!.phone)} /> : null}
+        </Row>
+      ) : null}
+
+      {/* Người bệnh */}
+      <H>Người bệnh</H>
+      <Card>
+        <T bold>
+          {b.patient.name}
+          {b.patient.relation ? ` (${RELATION[b.patient.relation] ?? b.patient.relation})` : ''}
+        </T>
+        <T size="sm" color={C.muted}>
+          {b.patient.age ? `${b.patient.id ? '' : 'Khoảng '}${b.patient.age} tuổi · ` : ''}
+          {MOBILITY[b.patient.mobility]}
+        </T>
+        {b.patient.careNotes ? <T size="sm">⚠️ Lưu ý: {b.patient.careNotes}</T> : null}
+        {b.notes ? <T size="sm">📝 Ghi chú: {b.notes}</T> : null}
+        {b.patient.phone && role !== 'customer' ? <T size="sm">📱 {b.patient.phone}</T> : null}
+        {b.customer && role !== 'customer' ? (
+          <T size="sm" color={C.muted}>
+            Người đặt: {b.customer.name} · {b.customer.phone}
+          </T>
+        ) : null}
+      </Card>
+
+      {/* Chi phí */}
+      <H>Chi phí</H>
+      <Card>
+        <PriceBox lines={b.price.lines} total={b.price.total} />
+        <Divider />
+        <T size="sm" color={C.muted}>
+          Thanh toán: {PAYMENT[b.payment.method]} · {b.payment.status === 'paid' ? 'Đã thanh toán' : b.payment.status === 'refunded' ? 'Đã hoàn tiền' : 'Chưa thanh toán'}
+        </T>
+        {role !== 'customer' && b.price.helperEarning != null ? (
+          <T size="sm" color={C.muted}>
+            Thu nhập CTV: {money(b.price.helperEarning)}
+            {role === 'admin' ? ` · Phí nền tảng: ${money(b.price.platformFee)}` : ''}
+          </T>
+        ) : null}
+      </Card>
+
+      {/* Đánh giá */}
+      {b.review ? (
+        <Card>
+          <T bold>Đánh giá của khách</T>
+          <Stars value={b.review.rating} />
+          {b.review.tags.length ? <T size="sm">{b.review.tags.join(' · ')}</T> : null}
+          {b.review.comment ? <T size="sm">“{b.review.comment}”</T> : null}
+          {b.review.tip ? <T size="sm">Tiền tip: {money(b.review.tip)}</T> : null}
+        </Card>
+      ) : null}
+      {b.can.review ? <Button title="⭐ Đánh giá người hỗ trợ" onPress={() => router.push(`/review/${b.id}`)} style={{ marginBottom: 12 }} /> : null}
+
+      {role === 'admin' ? <AdminPanel b={b} onChange={setData} /> : null}
+
+      <H>Tiến trình</H>
+      <Card>
+        <Timeline events={b.events} />
+      </Card>
+
+      {b.can.cancel ? <Button title="Hủy đơn" variant="danger" onPress={cancel} /> : null}
+      {role === 'customer' ? (
+        <Button title="Báo sự cố / khiếu nại" variant="ghost" small style={{ marginTop: 10 }} onPress={() => router.push({ pathname: '/complaint', params: { bookingId: String(b.id) } })} />
+      ) : null}
+      <Button title={`📞 Tổng đài ${config?.hotline ?? ''}`} variant="ghost" small style={{ marginTop: 10 }} onPress={() => callPhone(config?.hotline ?? '')} />
+    </Screen>
+  );
+}
+
+function AdminPanel({ b, onChange }: { b: Booking; onChange: (b: Booking) => void }) {
+  const { data: helpers } = useLoad(() => api<any[]>('/admin/helpers'));
+  const [helperId, setHelperId] = useState<number | null>(null);
+  const a = useAction();
+  const active = (helpers ?? []).filter((h) => h.status === 'active');
+  return (
+    <>
+      <H>Điều phối</H>
+      <Card>
+        {['pending', 'assigned'].includes(b.status) ? (
+          <>
+            <T size="sm" bold style={{ marginBottom: 6 }}>
+              Phân công cộng tác viên
+            </T>
+            <Chips
+              value={helperId}
+              onChange={setHelperId}
+              options={active.map((h) => ({ value: h.id, label: h.name, sub: `${h.online ? '🟢' : '⚪'} ${h.rating ?? '–'}★ · ${h.jobs_done} đơn` }))}
+            />
+            <Button
+              title="Phân công"
+              small
+              style={{ marginTop: 10 }}
+              disabled={!helperId}
+              loading={a.busy}
+              onPress={() => a.run(async () => onChange(await api(`/admin/bookings/${b.id}/assign`, { body: { helperId } })))}
+            />
+            <Divider />
+          </>
+        ) : null}
+        <Row style={{ flexWrap: 'wrap' }}>
+          {b.payment.status !== 'paid' ? (
+            <Button title="Đánh dấu đã thanh toán" small variant="secondary" onPress={() => a.run(async () => onChange(await api(`/admin/bookings/${b.id}/payment`, { body: { status: 'paid' } })))} />
+          ) : (
+            <Button title="Hoàn tiền" small variant="danger" onPress={() => a.run(async () => onChange(await api(`/admin/bookings/${b.id}/payment`, { body: { status: 'refunded' } })))} />
+          )}
+        </Row>
+        {a.error ? <Banner kind="error">{a.error}</Banner> : null}
+      </Card>
+    </>
+  );
+}

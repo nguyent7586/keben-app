@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.3 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.4 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -93,6 +93,7 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 
 ### Giai đoạn 2 — MVP app (tháng 5–9)
 - App khách + app CTV (Flutter hoặc React Native để ra cả iOS/Android), web admin.
+- Mã nguồn MVP đã có: [03_KyThuat/03_KienTrucUngDung_v0.1_20261129.md](03_KyThuat/03_KienTrucUngDung_v0.1_20261129.md) (Expo + Node.js, chạy iOS/Android/Web).
 - Tính năng tối thiểu: đăng ký/đăng nhập OTP, chọn dịch vụ–bệnh viện–giờ, báo giá, ghép CTV (ban đầu admin ghép tay), thanh toán (chuyển khoản/VietQR, ví MoMo/ZaloPay, tiền mặt), chat, check-in, đánh giá.
 - Thí điểm tại 2–3 bệnh viện, 30–50 CTV.
 

@@ -4,6 +4,9 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 03_KyThuat/src (app + API) | v0.1 | Claude | Xây MVP đa nền tảng: app Expo (khách hàng, CTV, quản trị) + API Node.js/SQLite, kiểm thử tự động 3/3 đạt |
+| 2026-11-29 | 03_KyThuat/03_KienTrucUngDung | v0.1 | Claude | Tài liệu kiến trúc, chức năng, tuân thủ pháp lý, cách chạy, việc còn lại |
+| 2026-11-29 | CLAUDE.md | v1.4 | Claude | Thêm liên kết mã nguồn MVP vào mục 3 (Giai đoạn 2) |
 | 2026-11-29 | 11_XuatFile | v1.0 | Claude | Tạo kho lưu file xuất (cấu trúc theo mã mục, nhật ký xuất file, công cụ xuat_pdf.py); chuyển PDF lộ trình khởi nghiệp vào đây |
 | 2026-11-29 | CLAUDE.md | v1.3 | Claude | Thêm mục 8.5 quy tắc lưu trữ file xuất và hướng dẫn cho Claude |
 | 2026-11-29 | 02_SanPham/02_DinhHuongWebsite | v1.0 | Claude | Định hướng website: phân tích bTaskee for Business, sitemap, trang doanh nghiệp, quy tắc nội dung, checklist pháp lý, lộ trình triển khai |
