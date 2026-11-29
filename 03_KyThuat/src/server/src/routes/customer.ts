@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { randomBytes } from 'node:crypto';
 import { HttpError, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
-import { cancelFee, quote } from '../pricing.ts';
+import { cancelFee } from '../pricing.ts';
+import { createBooking, onCancelled } from '../bookings.ts';
+import { ledger } from '../loyalty.ts';
 import { addEvent, bookingSummary, bookingView, helperCard, parseJson } from '../views.ts';
 
 export const customerRouter = Router();
@@ -10,7 +11,6 @@ const customer = requireAuth('customer');
 const anyUser = requireAuth();
 
 const MOBILITY = ['tu_di', 'can_ho_tro', 'xe_lan', 'nam_giuong'];
-const PAYMENT = ['cash', 'bank_qr', 'ewallet', 'company'];
 
 function hasHealthConsent(userId: number) {
   const c = get<{ granted: number }>(
@@ -79,37 +79,7 @@ customerRouter.delete('/patients/:id', customer, (req, res) => {
 
 // ---------- Đặt dịch vụ ----------
 customerRouter.post('/bookings', customer, (req, res) => {
-  const b = req.body ?? {};
-  const patient = get('SELECT * FROM patients WHERE id = ? AND owner_id = ? AND deleted_at IS NULL', Number(b.patientId), req.user!.id);
-  if (!patient) throw new HttpError(400, 'Vui lòng chọn hồ sơ người bệnh');
-  if (patient.relation !== 'ban_than' && !patient.patient_consent) {
-    throw new HttpError(400, 'Đặt hộ cần xác nhận người bệnh (hoặc người đại diện hợp pháp) đã đồng ý sử dụng dịch vụ');
-  }
-  const hospital = get('SELECT id FROM hospitals WHERE id = ? AND active = 1', Number(b.hospitalId));
-  if (!hospital) throw new HttpError(400, 'Vui lòng chọn bệnh viện');
-  const paymentMethod = PAYMENT.includes(b.paymentMethod) ? b.paymentMethod : 'cash';
-  const q = quote({ serviceId: Number(b.serviceId), startAt: b.startAt, hours: Number(b.hours), promoCode: b.promoCode, customerId: req.user!.id });
-  const hours = Math.max(Number(b.hours) || 0, get('SELECT base_hours FROM services WHERE id = ?', Number(b.serviceId))!.base_hours);
-  const preferred = b.preferredHelperId
-    ? get("SELECT user_id FROM helper_profiles WHERE user_id = ? AND status = 'active'", Number(b.preferredHelperId))
-    : null;
-
-  const id = tx(() => {
-    const code = 'KB' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + randomBytes(2).toString('hex').toUpperCase();
-    const r = run(
-      `INSERT INTO bookings (code, customer_id, patient_id, service_id, hospital_id, preferred_helper_id, start_at, hours,
-         meeting_point, notes, base_amount, surcharge_amount, discount_amount, total_amount, platform_fee, helper_earning,
-         price_breakdown, promo_code, payment_method)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      code, req.user!.id, patient.id, Number(b.serviceId), hospital.id, preferred?.user_id ?? null,
-      new Date(b.startAt).toISOString(), hours, String(b.meetingPoint ?? '').slice(0, 200), String(b.notes ?? '').slice(0, 500),
-      q.base, q.surcharge, q.discount, q.total, q.platformFee, q.helperEarning, JSON.stringify(q.lines), q.promoCode, paymentMethod,
-    );
-    const id = Number(r.lastInsertRowid);
-    addEvent(id, req.user!.id, 'status', 'Đã đặt dịch vụ. Hệ thống đang tìm người hỗ trợ phù hợp.', 'pending');
-    return id;
-  });
-  audit(req.user!.id, 'booking_create', String(id));
+  const id = createBooking(req.user!.id, req.body ?? {});
   res.status(201).json(bookingView(id, req.user!));
 });
 
@@ -135,6 +105,7 @@ customerRouter.post('/bookings/:id/cancel', anyUser, (req, res) => {
       reason, fee, isAdmin ? 'admin' : 'customer', id,
     );
     addEvent(id, req.user!.id, 'status', `Đơn đã hủy. Lý do: ${reason}${fee ? `. Phí hủy: ${fee.toLocaleString('vi-VN')}đ` : ''}`, 'cancelled');
+    onCancelled(id);
   });
   audit(req.user!.id, 'booking_cancel', String(id));
   res.json(bookingView(id, req.user!));
@@ -155,6 +126,7 @@ customerRouter.post('/bookings/:id/review', customer, (req, res) => {
     );
     run('UPDATE helper_profiles SET rating_sum = rating_sum + ?, rating_count = rating_count + 1 WHERE user_id = ?', rating, view.helper!.id);
     if (req.body?.favorite) run('INSERT OR IGNORE INTO favorites (customer_id, helper_id) VALUES (?, ?)', req.user!.id, view.helper!.id);
+    if (tip > 0) ledger(req.user!.id, 'tip', -tip, 0, `Tip cho ${view.helper!.name} · đơn ${view.code}`, id);
   });
   res.json(bookingView(id, req.user!));
 });
@@ -200,7 +172,7 @@ customerRouter.get('/helpers/:id', anyUser, (req, res) => {
   const card = helperCard(Number(req.params.id));
   if (!card) throw new HttpError(404, 'Không tìm thấy người hỗ trợ');
   const reviews = all(
-    `SELECT r.rating, r.tags, r.comment, r.created_at FROM reviews r WHERE r.helper_id = ? ORDER BY r.created_at DESC LIMIT 20`,
+    `SELECT r.rating, r.tags, r.comment, r.admin_reply, r.created_at FROM reviews r WHERE r.helper_id = ? ORDER BY r.created_at DESC LIMIT 20`,
     card.id,
   ).map((r) => ({ ...r, tags: parseJson(r.tags, []) }));
   res.json({ ...card, reviews });

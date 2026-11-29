@@ -18,6 +18,8 @@ export type Quote = {
   helperEarning: number;
   lines: PriceLine[];
   promoCode: string | null;
+  voucherId: number | null;
+  userPackageId: number | null;
 };
 
 type Service = { id: number; name: string; unit: string; base_hours: number; base_price: number; extra_hour_price: number };
@@ -36,6 +38,7 @@ export function quote(input: {
   hours: number;
   promoCode?: string | null;
   customerId?: number;
+  userPackageId?: number | null;
   now?: Date;
 }): Quote {
   const service = get<Service>('SELECT * FROM services WHERE id = ? AND active = 1', input.serviceId);
@@ -76,14 +79,48 @@ export function quote(input: {
     surcharge += s;
   }
 
+  // Dùng lượt trong gói tháng: gói trả trước phần giá cơ bản; giờ thêm và phụ phí vẫn tính.
+  let packageCovered = 0;
+  let packageCredit = 0;
+  let userPackageId: number | null = null;
+  if (input.userPackageId) {
+    const pkg = get(
+      `SELECT up.*, pp.service_id, pp.name FROM user_packages up JOIN package_plans pp ON pp.id = up.plan_id
+       WHERE up.id = ? AND up.user_id = ?`,
+      input.userPackageId,
+      input.customerId ?? -1,
+    );
+    if (!pkg) throw new HttpError(400, 'Gói không hợp lệ');
+    if (pkg.service_id !== service.id) throw new HttpError(400, 'Gói này không áp dụng cho dịch vụ đã chọn');
+    if (pkg.sessions_left <= 0) throw new HttpError(400, 'Gói đã dùng hết lượt');
+    if (new Date(pkg.expires_at) < start) throw new HttpError(400, 'Gói hết hạn trước ngày hẹn');
+    packageCovered = base;
+    packageCredit = Math.round(pkg.price / pkg.sessions_total);
+    userPackageId = pkg.id;
+    lines.push({ label: `Trừ 1 lượt "${pkg.name}"`, amount: -base });
+  }
+
   let discount = 0;
   let promoCode: string | null = null;
+  let voucherId: number | null = null;
   if (input.promoCode) {
     const code = input.promoCode.trim().toUpperCase();
-    const promo = get<{ code: string; percent: number; max_discount: number; first_order_only: number }>(
+    let promo = get<{ code: string; percent: number; max_discount: number; first_order_only: number }>(
       'SELECT * FROM promotions WHERE code = ? AND active = 1',
       code,
     );
+    if (!promo && input.customerId) {
+      const v = get(
+        "SELECT * FROM user_vouchers WHERE code = ? AND user_id = ? AND used_booking_id IS NULL AND expires_at > ?",
+        code,
+        input.customerId,
+        new Date().toISOString(),
+      );
+      if (v) {
+        promo = { code: v.code, percent: v.percent, max_discount: v.max_discount, first_order_only: 0 };
+        voucherId = v.id;
+      }
+    }
     if (!promo) throw new HttpError(400, 'Mã ưu đãi không hợp lệ hoặc đã hết hạn');
     if (promo.first_order_only && input.customerId) {
       const used = get<{ n: number }>(
@@ -92,24 +129,26 @@ export function quote(input: {
       );
       if (used && used.n > 0) throw new HttpError(400, 'Mã này chỉ áp dụng cho đơn đầu tiên');
     }
-    discount = Math.min(promo.max_discount, round1k(((subtotal + surcharge) * promo.percent) / 100));
+    discount = Math.min(promo.max_discount, round1k(((subtotal - packageCovered + surcharge) * promo.percent) / 100));
     lines.push({ label: `Ưu đãi ${code}`, amount: -discount });
     promoCode = code;
   }
 
   const gross = subtotal + surcharge;
-  const total = gross - discount;
+  const total = gross - packageCovered - discount;
   // Ưu đãi do nền tảng chịu: thu nhập CTV tính trên giá trước ưu đãi.
   const helperEarning = round1k(gross * (1 - PLATFORM_FEE_RATE));
   return {
     base: subtotal,
     surcharge,
-    discount,
+    discount: discount + packageCovered,
     total,
-    platformFee: total - helperEarning,
+    platformFee: total + packageCredit - helperEarning,
     helperEarning,
     lines,
     promoCode,
+    voucherId,
+    userPackageId,
   };
 }
 

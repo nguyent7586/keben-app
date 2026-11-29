@@ -39,8 +39,8 @@ export default function HelperProfileTab() {
         <Row style={{ marginTop: 8, flexWrap: 'wrap', gap: 6 }}>
           <Badge label={LEVEL[p.level]} />
           <Badge label={p.status === 'active' ? 'Đã kích hoạt' : p.status === 'pending' ? 'Chờ duyệt' : 'Tạm khóa'} color={p.status === 'active' ? C.success : C.accent} />
-          {p.verified_background ? <Badge label="✓ Lý lịch tư pháp" color={C.success} /> : null}
-          {p.verified_health ? <Badge label="✓ Khám sức khỏe" color={C.success} /> : null}
+          {p.verified_background ? <Badge icon="document-text-outline" label="Lý lịch tư pháp" color={C.success} /> : null}
+          {p.verified_health ? <Badge icon="fitness-outline" label="Khám sức khỏe" color={C.success} /> : null}
         </Row>
       </Card>
       <H sub="Chỉ nhận đơn ở các bệnh viện đã chọn. Bỏ trống = nhận tất cả.">Bệnh viện hoạt động</H>

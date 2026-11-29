@@ -27,7 +27,7 @@ export default function MyJobs() {
       {list.map((b) => (
         <BookingCard key={b.id} b={b} showEarning />
       ))}
-      {data && !list.length ? <Empty icon="🗂️" title="Chưa có việc" /> : null}
+      {data && !list.length ? <Empty icon="folder-open" title="Chưa có việc" /> : null}
     </Screen>
   );
 }

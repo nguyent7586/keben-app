@@ -3,6 +3,8 @@ import { HttpError, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
 import { normalizePhone } from './auth.ts';
 import { addEvent, bookingSummary, bookingView, helperCard, parseJson } from '../views.ts';
+import { notify } from '../loyalty.ts';
+import { onCancelled } from '../bookings.ts';
 
 export const adminRouter = Router();
 const admin = requireAuth('admin');
@@ -48,6 +50,9 @@ adminRouter.post('/admin/bookings/:id/assign', admin, (req, res) => {
   const helperId = Number(req.body?.helperId);
   const h = get("SELECT u.name FROM helper_profiles hp JOIN users u ON u.id = hp.user_id WHERE hp.user_id = ? AND hp.status = 'active'", helperId);
   if (!h) throw new HttpError(400, 'Cộng tác viên không hợp lệ hoặc chưa kích hoạt');
+  if (get('SELECT 1 FROM bookings b JOIN blocks bl ON bl.customer_id = b.customer_id WHERE b.id = ? AND bl.helper_id = ?', id, helperId)) {
+    throw new HttpError(400, 'Khách đã chặn cộng tác viên này');
+  }
   tx(() => {
     const r = run(
       "UPDATE bookings SET helper_id = ?, status = 'assigned' WHERE id = ? AND status IN ('pending','assigned')",
@@ -56,6 +61,7 @@ adminRouter.post('/admin/bookings/:id/assign', admin, (req, res) => {
     );
     if (r.changes !== 1) throw new HttpError(400, 'Chỉ phân công được đơn đang chờ hoặc vừa nhận');
     addEvent(id, req.user!.id, 'status', `Điều phối viên đã phân công ${h.name}.`, 'assigned');
+    notify(helperId, 'Bạn được phân công đơn mới', `Mở đơn để xem chi tiết.`, id);
   });
   audit(req.user!.id, 'admin_assign', `${id}:${helperId}`);
   res.json(bookingView(id, req.user!));

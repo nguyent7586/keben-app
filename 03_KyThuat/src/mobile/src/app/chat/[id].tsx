@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useLocalSearchParams } from 'expo-router';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';

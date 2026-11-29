@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { HttpError, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
 import { addEvent, bookingSummary, bookingView, parseJson } from '../views.ts';
+import { onCompleted } from '../bookings.ts';
 
 export const helperRouter = Router();
 const helper = requireAuth('helper');
@@ -43,7 +44,9 @@ helperRouter.get('/helper/jobs/open', helper, (req, res) => {
   const filter = hospitals.length ? `AND b.hospital_id IN (${hospitals.map(() => '?').join(',')})` : '';
   const rows = bookingSummary(
     `b.status = 'pending' AND b.helper_id IS NULL AND datetime(b.start_at) > datetime('now')
-     AND (b.preferred_helper_id IS NULL OR b.preferred_helper_id = ?) ${filter}`,
+     AND (b.preferred_helper_id IS NULL OR b.preferred_helper_id = ?)
+     AND NOT EXISTS (SELECT 1 FROM blocks bl WHERE bl.customer_id = b.customer_id AND bl.helper_id = ?) ${filter}`,
+    req.user!.id,
     req.user!.id,
     ...hospitals,
   ).map(({ customer_name, total_amount, ...r }) => r);
@@ -63,6 +66,9 @@ helperRouter.post('/helper/jobs/:id/accept', helper, (req, res) => {
     req.user!.id,
   );
   if (clash) throw new HttpError(409, 'Bạn đã có đơn khác trùng thời gian');
+  if (get('SELECT 1 FROM bookings b JOIN blocks bl ON bl.customer_id = b.customer_id WHERE b.id = ? AND bl.helper_id = ?', id, req.user!.id)) {
+    throw new HttpError(403, 'Bạn không thể nhận đơn này');
+  }
   const ok = tx(() => {
     const r = run(
       `UPDATE bookings SET helper_id = ?, status = 'assigned'
@@ -93,7 +99,10 @@ helperRouter.post('/helper/jobs/:id/advance', helper, (req, res) => {
     const r = run('UPDATE bookings SET status = ? WHERE id = ? AND status = ?', step.to, id, b.status);
     if (r.changes !== 1) throw new HttpError(409, 'Trạng thái đơn đã thay đổi, vui lòng tải lại');
     addEvent(id, req.user!.id, step.to === 'in_progress' ? 'checkin' : 'status', note ? `${step.message} ${note}` : step.message, step.to);
-    if (step.to === 'completed') run('UPDATE helper_profiles SET jobs_done = jobs_done + 1 WHERE user_id = ?', req.user!.id);
+    if (step.to === 'completed') {
+      run('UPDATE helper_profiles SET jobs_done = jobs_done + 1 WHERE user_id = ?', req.user!.id);
+      onCompleted(id);
+    }
   });
   audit(req.user!.id, `job_${step.to}`, String(id));
   res.json(bookingView(id, req.user!));

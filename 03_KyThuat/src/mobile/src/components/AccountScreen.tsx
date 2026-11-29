@@ -109,7 +109,7 @@ export function AccountScreen({ children }: { children?: ReactNode }) {
         <T size="sm" color={C.muted}>
           Tổng đài hỗ trợ 24/7
         </T>
-        <Button title={`📞 Gọi ${config?.hotline ?? ''}`} variant="secondary" onPress={() => callPhone(config?.hotline ?? '')} style={{ marginTop: 8 }} />
+        <Button title={`Gọi ${config?.hotline ?? ''}`} icon="call-outline" variant="secondary" onPress={() => callPhone(config?.hotline ?? '')} style={{ marginTop: 8 }} />
       </Card>
 
       <Button

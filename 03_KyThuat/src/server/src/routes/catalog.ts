@@ -38,6 +38,15 @@ catalogRouter.get('/hospitals', (_req, res) => {
 });
 
 catalogRouter.post('/quote', requireAuth(), (req, res) => {
-  const { serviceId, startAt, hours, promoCode } = req.body ?? {};
-  res.json(quote({ serviceId: Number(serviceId), startAt, hours: Number(hours), promoCode, customerId: req.user!.id }));
+  const { serviceId, startAt, hours, promoCode, userPackageId } = req.body ?? {};
+  res.json(
+    quote({
+      serviceId: Number(serviceId),
+      startAt,
+      hours: Number(hours),
+      promoCode,
+      customerId: req.user!.id,
+      userPackageId: userPackageId ? Number(userPackageId) : null,
+    }),
+  );
 });

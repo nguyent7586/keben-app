@@ -27,7 +27,7 @@ export default function Patients() {
           ) : null}
         </Card>
       ))}
-      {data && !data.length ? <Empty icon="👵" title="Chưa có hồ sơ người bệnh" sub="Thêm hồ sơ để bắt đầu đặt dịch vụ." /> : null}
+      {data && !data.length ? <Empty icon="people" title="Chưa có hồ sơ người bệnh" sub="Thêm hồ sơ để bắt đầu đặt dịch vụ." /> : null}
     </Screen>
   );
 }

@@ -19,7 +19,7 @@ export default function OpenJobs() {
       {data?.map((b) => (
         <BookingCard key={b.id} b={b} showEarning />
       ))}
-      {data && !data.length && status === 'active' ? <Empty icon="☕" title="Chưa có đơn mới" sub="Danh sách tự cập nhật. Đơn phù hợp với bệnh viện bạn đăng ký sẽ hiện ở đây." /> : null}
+      {data && !data.length && status === 'active' ? <Empty icon="cafe" title="Chưa có đơn mới" sub="Danh sách tự cập nhật. Đơn phù hợp với bệnh viện bạn đăng ký sẽ hiện ở đây." /> : null}
     </Screen>
   );
 }

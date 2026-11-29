@@ -36,7 +36,7 @@ export default function Helpers() {
         <Card key={h.id}>
           <Row style={{ justifyContent: 'space-between' }}>
             <T bold>
-              {h.online ? '🟢 ' : ''}
+              {h.online ? '● ' : ''}
               {h.name}
             </T>
             <Badge label={h.status === 'active' ? 'Hoạt động' : h.status === 'pending' ? 'Chờ duyệt' : 'Tạm khóa'} color={h.status === 'active' ? C.success : h.status === 'pending' ? C.accent : C.danger} />

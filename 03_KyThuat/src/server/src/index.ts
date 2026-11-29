@@ -7,9 +7,12 @@ import { customerRouter } from './routes/customer.ts';
 import { helperRouter } from './routes/helper.ts';
 import { adminRouter } from './routes/admin.ts';
 import { get } from './db.ts';
-import { seed } from './seed.ts';
+import { seed, seedExtras } from './seed.ts';
+import { extrasRouter } from './routes/extras.ts';
+import { generateFromSchedules } from './bookings.ts';
 
 if (!get('SELECT id FROM services LIMIT 1')) seed();
+seedExtras();
 
 export const app = express();
 app.disable('x-powered-by');
@@ -38,7 +41,7 @@ app.use('/api/auth/otp', (req, res, next) => {
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api', authRouter, catalogRouter, customerRouter, helperRouter, adminRouter);
+app.use('/api', authRouter, catalogRouter, customerRouter, helperRouter, adminRouter, extrasRouter);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Không tìm thấy' }));
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -51,4 +54,11 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 if (import.meta.main) {
   const port = Number(process.env.PORT ?? 4000);
   app.listen(port, () => console.log(`API đang chạy: http://localhost:${port}/api`));
+  // Sinh đơn từ lịch lặp lại mỗi giờ.
+  const tick = () => {
+    const r = generateFromSchedules();
+    if (r.created) console.log(`Đã tạo ${r.created} đơn từ lịch lặp lại`);
+  };
+  tick();
+  setInterval(tick, 60 * 60 * 1000).unref();
 }

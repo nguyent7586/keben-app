@@ -1,10 +1,10 @@
-import { Text } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { UNIT, money } from '@/lib/format';
+import { SERVICE_COLOR, UNIT, money, serviceIcon } from '@/lib/format';
 import type { Service } from '@/lib/types';
-import { Banner, Button, C, Card, H, Loading, Screen, T, useLoad } from '@/components/ui';
+import { Banner, Button, C, Card, H, Icon, IconCircle, Loading, Row, Screen, T, useLoad } from '@/components/ui';
 
 export default function ServiceDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,7 +16,7 @@ export default function ServiceDetail() {
     <Screen footer={<Button title="Đặt dịch vụ này" onPress={() => router.push(`/book/${s.id}`)} />}>
       <Stack.Screen options={{ title: s.name }} />
       <Card>
-        <Text style={{ fontSize: 44 }}>{s.icon}</Text>
+        <IconCircle icon={serviceIcon(s.code)} color={SERVICE_COLOR[s.code]} size={60} />
         <T size="xl" bold>
           {s.name}
         </T>
@@ -33,17 +33,23 @@ export default function ServiceDetail() {
       <H>Bao gồm</H>
       <Card>
         {s.includes.map((i) => (
-          <T key={i} size="sm" style={{ marginBottom: 4 }}>
-            ✅ {i}
-          </T>
+          <Row key={i} style={{ marginBottom: 8, gap: 8, alignItems: 'flex-start' }}>
+            <Icon name="checkmark-circle" size={18} color={C.success} />
+            <T size="sm" style={{ flex: 1 }}>
+              {i}
+            </T>
+          </Row>
         ))}
       </Card>
       <H>Không bao gồm</H>
       <Card>
         {s.excludes.map((i) => (
-          <T key={i} size="sm" style={{ marginBottom: 4 }}>
-            ⛔ {i}
-          </T>
+          <Row key={i} style={{ marginBottom: 8, gap: 8, alignItems: 'flex-start' }}>
+            <Icon name="close-circle" size={18} color={C.danger} />
+            <T size="sm" style={{ flex: 1 }}>
+              {i}
+            </T>
+          </Row>
         ))}
       </Card>
       <H>Phụ phí</H>

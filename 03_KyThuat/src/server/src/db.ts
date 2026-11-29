@@ -193,6 +193,154 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 `);
 
+// ---------- v0.2: tiện ích kiểu ứng dụng đặt dịch vụ ----------
+db.exec(`
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  booking_id INTEGER REFERENCES bookings(id),
+  read_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read_at);
+
+-- Sổ giao dịch: tiền (amount, đồng) và điểm thưởng (points). Không giữ tiền của khách (không phải ví điện tử).
+CREATE TABLE IF NOT EXISTS transactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL CHECK (kind IN ('booking_payment','package_purchase','cancel_fee','refund','tip','points_earn','points_redeem','points_bonus')),
+  amount INTEGER NOT NULL DEFAULT 0,
+  points INTEGER NOT NULL DEFAULT 0,
+  booking_id INTEGER REFERENCES bookings(id),
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_transactions_user ON transactions(user_id);
+
+CREATE TABLE IF NOT EXISTS rewards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  points_cost INTEGER NOT NULL,
+  percent INTEGER NOT NULL,
+  max_discount INTEGER NOT NULL,
+  valid_days INTEGER NOT NULL DEFAULT 30,
+  active INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS user_vouchers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  code TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  percent INTEGER NOT NULL,
+  max_discount INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT 'reward',
+  expires_at TEXT NOT NULL,
+  used_booking_id INTEGER REFERENCES bookings(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS addresses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  label TEXT NOT NULL,
+  address TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS blocks (
+  customer_id INTEGER NOT NULL REFERENCES users(id),
+  helper_id INTEGER NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (customer_id, helper_id)
+);
+
+CREATE TABLE IF NOT EXISTS schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id INTEGER NOT NULL REFERENCES users(id),
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
+  service_id INTEGER NOT NULL REFERENCES services(id),
+  hospital_id INTEGER NOT NULL REFERENCES hospitals(id),
+  weekdays TEXT NOT NULL,
+  time TEXT NOT NULL,
+  hours INTEGER NOT NULL,
+  meeting_point TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  payment_method TEXT NOT NULL DEFAULT 'cash',
+  preferred_helper_id INTEGER REFERENCES users(id),
+  user_package_id INTEGER,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS package_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  service_id INTEGER NOT NULL REFERENCES services(id),
+  sessions INTEGER NOT NULL,
+  price INTEGER NOT NULL,
+  valid_days INTEGER NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS user_packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  plan_id INTEGER NOT NULL REFERENCES package_plans(id),
+  sessions_total INTEGER NOT NULL,
+  sessions_left INTEGER NOT NULL,
+  price INTEGER NOT NULL,
+  payment_method TEXT NOT NULL,
+  payment_status TEXT NOT NULL DEFAULT 'unpaid',
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS helper_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  birth_year INTEGER,
+  area TEXT NOT NULL,
+  experience TEXT NOT NULL DEFAULT '',
+  availability TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','approved','rejected')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS business_leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  company TEXT NOT NULL,
+  contact_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  employees TEXT NOT NULL DEFAULT '',
+  needs TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','won','lost')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
+/** Thêm cột vào bảng đã có (CSDL tạo từ phiên bản trước). */
+function addColumn(table: string, column: string, definition: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+addColumn('bookings', 'schedule_id', 'INTEGER');
+addColumn('bookings', 'user_package_id', 'INTEGER');
+addColumn('bookings', 'voucher_id', 'INTEGER');
+addColumn('bookings', 'points_earned', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('complaints', 'claim_amount', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('reviews', 'admin_reply', 'TEXT');
+
 type Row = Record<string, any>;
 
 export function all<T = Row>(sql: string, ...params: any[]): T[] {

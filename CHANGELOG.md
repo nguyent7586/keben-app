@@ -4,6 +4,11 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 03_KyThuat/src/mobile (giao diện) | v0.2.1 | Claude | Hệ thống thiết kế mới: màu xanh ngọc + cam đào, font Be Vietnam Pro, biểu tượng vector, bóng đổ, đầu trang chuyển màu; làm lại Đăng nhập, Trang chủ, thẻ đơn, thẻ người hỗ trợ, tiến trình |
+| 2026-11-29 | 06_Marketing/06_NhanDienThuongHieu | v0.1 | Claude | Hướng dẫn nhận diện: bảng màu, kiểu chữ, biểu tượng, quy tắc giao diện, giọng văn |
+| 2026-11-29 | 03_KyThuat/src (app + API) | v0.2 | Claude | Thêm điểm & hạng thành viên, ưu đãi, thông báo, đặt lặp lại, gói tháng, địa chỉ, chặn CTV, ứng tuyển CTV, tài khoản doanh nghiệp; thiết kế lại Trang chủ/Hoạt động/Tài khoản; kiểm thử 6/6 đạt |
+| 2026-11-29 | 03_KyThuat/03_KienTrucUngDung | v0.2 | Claude | Cập nhật tính năng v0.2; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | CLAUDE.md | v1.5 | Claude | Trỏ liên kết sang tài liệu kiến trúc v0.2 |
 | 2026-11-29 | 03_KyThuat/src (app + API) | v0.1 | Claude | Xây MVP đa nền tảng: app Expo (khách hàng, CTV, quản trị) + API Node.js/SQLite, kiểm thử tự động 3/3 đạt |
 | 2026-11-29 | 03_KyThuat/03_KienTrucUngDung | v0.1 | Claude | Tài liệu kiến trúc, chức năng, tuân thủ pháp lý, cách chạy, việc còn lại |
 | 2026-11-29 | CLAUDE.md | v1.4 | Claude | Thêm liên kết mã nguồn MVP vào mục 3 (Giai đoạn 2) |

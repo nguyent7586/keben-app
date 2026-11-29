@@ -1,5 +1,6 @@
 import { all, get, run } from './db.ts';
 import { HttpError, type AuthUser } from './auth.ts';
+import { notify } from './loyalty.ts';
 
 export const STATUS_LABEL: Record<string, string> = {
   pending: 'Đang tìm người hỗ trợ',
@@ -74,7 +75,7 @@ export function bookingView(id: number, viewer: AuthUser) {
   const fullPatient = isOwner || isAdmin || (isAssigned && ACTIVE.includes(b.status));
   const age = b.birth_year ? new Date().getFullYear() - b.birth_year : null;
 
-  const review = get('SELECT rating, tags, comment, tip FROM reviews WHERE booking_id = ?', id);
+  const review = get('SELECT rating, tags, comment, tip, admin_reply FROM reviews WHERE booking_id = ?', id);
   const events = all(
     `SELECT e.id, e.kind, e.status, e.message, e.created_at, u.name author_name, u.role author_role
      FROM booking_events e LEFT JOIN users u ON u.id = e.author_id
@@ -120,6 +121,9 @@ export function bookingView(id: number, viewer: AuthUser) {
     cancel: b.status === 'cancelled' ? { reason: b.cancel_reason, fee: b.cancel_fee, by: b.cancelled_by } : null,
     review: review ? { ...review, tags: parseJson(review.tags, []) } : null,
     events,
+    scheduleId: b.schedule_id ?? null,
+    userPackageId: b.user_package_id ?? null,
+    pointsEarned: b.points_earned ?? 0,
     createdAt: b.created_at,
     can: {
       cancel: (isOwner && ['pending', 'assigned', 'on_the_way'].includes(b.status)) || (isAdmin && !['completed', 'cancelled'].includes(b.status)),
@@ -141,12 +145,19 @@ export function addEvent(bookingId: number, authorId: number | null, kind: strin
     message,
   );
   run("UPDATE bookings SET updated_at = datetime('now') WHERE id = ?", bookingId);
+  // Thông báo cho các bên liên quan (trừ người thực hiện thao tác).
+  const b = get('SELECT b.code, b.customer_id, b.helper_id, s.name service FROM bookings b JOIN services s ON s.id = b.service_id WHERE b.id = ?', bookingId);
+  if (!b || kind === 'system') return;
+  const title = status ? `${STATUS_LABEL[status]} · ${b.code}` : `Cập nhật đơn ${b.code}`;
+  for (const uid of [b.customer_id, b.helper_id]) {
+    if (uid && uid !== authorId) notify(uid, title, message, bookingId);
+  }
 }
 
 export function bookingSummary(where: string, ...params: any[]) {
   return all(
     `SELECT b.id, b.code, b.status, b.start_at, b.hours, b.total_amount, b.helper_earning, b.payment_status,
-            s.name service_name, s.icon service_icon, h.short_name hospital_short, h.name hospital_name,
+            s.name service_name, s.icon service_icon, s.code service_code, h.short_name hospital_short, h.name hospital_name,
             hu.name helper_name, c.name customer_name, p.mobility
      FROM bookings b
      JOIN services s ON s.id = b.service_id

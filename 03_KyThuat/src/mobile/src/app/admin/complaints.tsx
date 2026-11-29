@@ -49,7 +49,7 @@ export default function Complaints() {
           ) : null}
         </Card>
       ))}
-      {data && !data.length ? <Empty icon="🎉" title="Không có khiếu nại" /> : null}
+      {data && !data.length ? <Empty icon="checkmark-done-circle" title="Không có khiếu nại" /> : null}
     </Screen>
   );
 }

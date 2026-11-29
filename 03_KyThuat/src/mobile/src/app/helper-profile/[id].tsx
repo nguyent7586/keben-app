@@ -6,7 +6,7 @@ import { HelperBox, Stars } from '@/components/domain';
 import { Button, C, Card, H, Loading, Screen, T, notify, useAction, useLoad } from '@/components/ui';
 import { dateTime } from '@/lib/format';
 
-type Profile = HelperCard & { reviews: { rating: number; tags: string[]; comment: string; created_at: string }[] };
+type Profile = HelperCard & { reviews: { rating: number; tags: string[]; comment: string; admin_reply?: string | null; created_at: string }[] };
 
 export default function HelperProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +24,7 @@ export default function HelperProfile() {
       ) : null}
       {me?.user.role === 'customer' ? (
         <Button
-          title="⭐ Thêm vào yêu thích"
+          title="Thêm vào yêu thích" icon="heart-outline"
           variant="secondary"
           loading={a.busy}
           onPress={() =>
@@ -42,6 +42,11 @@ export default function HelperProfile() {
             <Stars value={r.rating} size={15} />
             {r.tags.length ? <T size="sm">{r.tags.join(' · ')}</T> : null}
             {r.comment ? <T size="sm">“{r.comment}”</T> : null}
+            {r.admin_reply ? (
+              <T size="sm" color={C.primaryDark}>
+                ↳ Phản hồi: {r.admin_reply}
+              </T>
+            ) : null}
             <T size="xs" color={C.muted}>
               {dateTime(r.created_at)}
             </T>

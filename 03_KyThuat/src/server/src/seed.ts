@@ -1,4 +1,4 @@
-import { db, run, tx } from './db.ts';
+import { db, get, run, tx } from './db.ts';
 
 /** Dữ liệu mẫu cho môi trường phát triển. Số điện thoại thử nghiệm — không phải người thật. */
 export const TEST_ACCOUNTS = {
@@ -83,7 +83,31 @@ export function seed() {
   console.log('Đã tạo dữ liệu mẫu.');
 }
 
+/** Dữ liệu cho tính năng v0.2 (chạy được trên CSDL đã có). */
+export function seedExtras() {
+  tx(() => {
+    if (!get('SELECT 1 FROM rewards LIMIT 1')) {
+      run("INSERT INTO rewards (title, description, points_cost, percent, max_discount, valid_days) VALUES ('Giảm 10% (tối đa 30.000đ)', 'Áp dụng cho mọi dịch vụ', 50, 10, 30000, 30)");
+      run("INSERT INTO rewards (title, description, points_cost, percent, max_discount, valid_days) VALUES ('Giảm 20% (tối đa 80.000đ)', 'Áp dụng cho mọi dịch vụ', 120, 20, 80000, 30)");
+      run("INSERT INTO rewards (title, description, points_cost, percent, max_discount, valid_days) VALUES ('Giảm 50% ca trực đêm (tối đa 300.000đ)', 'Dùng cho đơn bất kỳ', 400, 50, 300000, 60)");
+    }
+    if (!get('SELECT 1 FROM package_plans LIMIT 1')) {
+      const sid = (code: string) => get<{ id: number }>('SELECT id FROM services WHERE code = ?', code)?.id;
+      const plans: [string, string, string, number, number, number][] = [
+        ['Gói tái khám 4 lượt', 'Cho người bệnh mãn tính: chạy thận, hóa trị, tim mạch. Giữ cùng một người hỗ trợ quen.', 'TAI_KHAM', 4, 985000, 35],
+        ['Gói đi khám 4 lượt', 'Dùng linh hoạt cho cả gia đình trong 2 tháng.', 'DI_KHAM', 4, 1056000, 60],
+        ['Gói trực ca 7 ngày', '7 ca 12 giờ cho đợt nằm viện dài ngày.', 'TRUC_CA', 7, 3150000, 30],
+      ];
+      for (const [name, desc, code, sessions, price, days] of plans) {
+        const id = sid(code);
+        if (id) run('INSERT INTO package_plans (name, description, service_id, sessions, price, valid_days) VALUES (?, ?, ?, ?, ?, ?)', name, desc, id, sessions, price, days);
+      }
+    }
+  });
+}
+
 if (import.meta.main) {
-  db.exec('DELETE FROM audit_logs; DELETE FROM consents; DELETE FROM complaints; DELETE FROM favorites; DELETE FROM reviews; DELETE FROM messages; DELETE FROM booking_events; DELETE FROM bookings; DELETE FROM patients; DELETE FROM promotions; DELETE FROM helper_profiles; DELETE FROM users; DELETE FROM services; DELETE FROM hospitals; DELETE FROM otp_codes; DELETE FROM sqlite_sequence;');
+  db.exec('DELETE FROM notifications; DELETE FROM transactions; DELETE FROM user_vouchers; DELETE FROM rewards; DELETE FROM addresses; DELETE FROM blocks; DELETE FROM user_packages; DELETE FROM package_plans; DELETE FROM helper_applications; DELETE FROM business_leads; DELETE FROM audit_logs; DELETE FROM consents; DELETE FROM complaints; DELETE FROM favorites; DELETE FROM reviews; DELETE FROM messages; DELETE FROM booking_events; DELETE FROM bookings; DELETE FROM schedules; DELETE FROM patients; DELETE FROM promotions; DELETE FROM helper_profiles; DELETE FROM users; DELETE FROM services; DELETE FROM hospitals; DELETE FROM otp_codes; DELETE FROM sqlite_sequence;');
   seed();
+  seedExtras();
 }

@@ -1,11 +1,31 @@
 import { Redirect, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import {
+  useFonts,
+  BeVietnamPro_300Light,
+  BeVietnamPro_400Regular,
+  BeVietnamPro_500Medium,
+  BeVietnamPro_600SemiBold,
+  BeVietnamPro_700Bold,
+  BeVietnamPro_800ExtraBold,
+} from '@expo-google-fonts/be-vietnam-pro';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { C, Loading } from '@/components/ui';
+import { C, FONT, Loading } from '@/components/ui';
 
 const PUBLIC = ['login', 'policy'];
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    BeVietnamPro_300Light,
+    BeVietnamPro_400Regular,
+    BeVietnamPro_500Medium,
+    BeVietnamPro_600SemiBold,
+    BeVietnamPro_700Bold,
+    BeVietnamPro_800ExtraBold,
+    ...Ionicons.font,
+  });
+  if (!fontsLoaded && !fontError) return <Loading />;
   return (
     <AuthProvider>
       <StatusBar style="dark" />
@@ -25,8 +45,10 @@ function Gate() {
   return (
       <Stack
         screenOptions={{
-          headerTintColor: C.primaryDark,
-          headerTitleStyle: { fontWeight: '700' },
+          headerTintColor: C.text,
+          headerTitleStyle: { fontFamily: FONT['700'], fontSize: 18 },
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: C.card },
           contentStyle: { backgroundColor: C.bg },
           headerBackTitle: 'Quay lại',
         }}
@@ -46,6 +68,20 @@ function Gate() {
         <Stack.Screen name="helper-profile/[id]" options={{ title: 'Người hỗ trợ' }} />
         <Stack.Screen name="complaint" options={{ title: 'Khiếu nại & góp ý' }} />
         <Stack.Screen name="policy" options={{ title: 'Chính sách' }} />
+        <Stack.Screen name="patients" options={{ title: 'Hồ sơ người bệnh' }} />
+        <Stack.Screen name="notifications" options={{ title: 'Thông báo' }} />
+        <Stack.Screen name="services" options={{ title: 'Tất cả dịch vụ' }} />
+        <Stack.Screen name="history" options={{ title: 'Lịch sử' }} />
+        <Stack.Screen name="profile" options={{ title: 'Hồ sơ cá nhân' }} />
+        <Stack.Screen name="addresses" options={{ title: 'Địa chỉ đã lưu' }} />
+        <Stack.Screen name="transactions" options={{ title: 'Lịch sử giao dịch' }} />
+        <Stack.Screen name="vouchers" options={{ title: 'Ưu đãi của tôi' }} />
+        <Stack.Screen name="favorites" options={{ title: 'Người hỗ trợ yêu thích' }} />
+        <Stack.Screen name="blocked" options={{ title: 'Danh sách chặn' }} />
+        <Stack.Screen name="packages" options={{ title: 'Gói tháng' }} />
+        <Stack.Screen name="schedule-form" options={{ title: 'Tạo lịch lặp lại' }} />
+        <Stack.Screen name="become-helper" options={{ title: 'Trở thành người hỗ trợ' }} />
+        <Stack.Screen name="business" options={{ title: 'Tài khoản doanh nghiệp' }} />
       </Stack>
   );
 }

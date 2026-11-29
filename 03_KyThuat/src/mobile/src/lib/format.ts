@@ -68,3 +68,29 @@ export const STATUS_STEPS: { key: BookingStatus; label: string }[] = [
   { key: 'in_progress', label: 'Đang hỗ trợ' },
   { key: 'completed', label: 'Hoàn thành' },
 ];
+
+/** Màu biểu tượng theo dịch vụ — các tông dịu, cùng độ sáng để lưới dịch vụ hài hòa. */
+export const SERVICE_COLOR: Record<string, string> = {
+  DI_KHAM: '#0F766E',
+  TRUC_CA: '#6D5BD0',
+  DUA_DON: '#2563EB',
+  NHAP_VIEN: '#D97706',
+  MUA_HO: '#16A34A',
+  XUAT_VIEN: '#0891B2',
+  TAI_KHAM: '#DB2777',
+  GOI: '#EE7F55',
+};
+/** Biểu tượng vector theo dịch vụ (Ionicons). */
+export const SERVICE_ICON: Record<string, string> = {
+  DI_KHAM: 'walk',
+  TRUC_CA: 'bed',
+  DUA_DON: 'car',
+  NHAP_VIEN: 'clipboard',
+  MUA_HO: 'bag-handle',
+  XUAT_VIEN: 'home',
+  TAI_KHAM: 'calendar',
+  GOI: 'gift',
+};
+export const serviceIcon = (code: string | undefined, fallback = 'heart') => SERVICE_ICON[code ?? ''] ?? fallback;
+export const SERVICE_TAG: Record<string, string> = { TAI_KHAM: 'Gói tháng', TRUC_CA: 'Phổ biến' };
+export const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];

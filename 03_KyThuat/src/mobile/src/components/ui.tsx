@@ -8,7 +8,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type StyleProp,
@@ -16,6 +15,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { Text, FONT } from './Text';
+import { Icon, isIconName, type IconName } from './Icon';
+
+export { Text, FONT } from './Text';
+export { Icon, type IconName } from './Icon';
 
 /** Quay lại màn trước; nếu mở trực tiếp bằng đường dẫn (không có lịch sử) thì về trang chính. */
 export function goBack() {
@@ -23,23 +27,51 @@ export function goBack() {
   else router.replace('/');
 }
 
+/**
+ * Bảng màu thương hiệu "Kề Bên" (xem 06_Marketing/06_NhanDienThuongHieu).
+ * - Xanh ngọc đậm: tin cậy, an toàn, gần với y tế nhưng không lạnh lùng.
+ * - Cam đào ấm: sự quan tâm, đồng hành, tình người — dùng cho điểm nhấn.
+ * - Nền trắng ngà ấm, chữ xanh than: dễ đọc, dịu mắt cho người lớn tuổi.
+ */
 export const C = {
-  primary: '#0B6E6E',
-  primaryDark: '#084F4F',
-  primarySoft: '#E3F2F1',
-  accent: '#E8833A',
-  bg: '#F5F7F7',
+  primary: '#0F766E',
+  primaryDark: '#134E4A',
+  primaryLight: '#14B8A6',
+  primarySoft: '#E6F4F1',
+  primaryTint: '#CDEBE5',
+  accent: '#EE7F55',
+  accentDark: '#C9603A',
+  accentSoft: '#FDEEE7',
+  bg: '#F6F7F5',
   card: '#FFFFFF',
-  text: '#1A2526',
-  muted: '#5B6B6D',
-  border: '#D5DEDF',
-  danger: '#B3261E',
-  dangerSoft: '#FDECEA',
-  warnSoft: '#FFF6E0',
-  success: '#1B7F4B',
+  text: '#1C2B33',
+  muted: '#64748B',
+  subtle: '#94A3B8',
+  border: '#E2E8EC',
+  divider: '#EEF2F4',
+  danger: '#DC4C4C',
+  dangerSoft: '#FDEDED',
+  warn: '#B7791F',
+  warnSoft: '#FFF7E6',
+  success: '#16A34A',
+  successSoft: '#E8F6EE',
+  info: '#2563EB',
 };
 
-export const F = { xs: 13, sm: 15, md: 17, lg: 20, xl: 24, xxl: 28 };
+/** Dải chuyển màu cho đầu trang và băng-rôn. */
+export const GRADIENT = {
+  brand: ['#0F766E', '#0D9488'] as const,
+  warm: ['#EE7F55', '#F4A261'] as const,
+  deep: ['#134E4A', '#0F766E'] as const,
+};
+
+export const F = { xs: 12.5, sm: 14.5, md: 16.5, lg: 19, xl: 23, xxl: 28 };
+
+export const shadow = (level: 1 | 2 | 3 = 1): ViewStyle =>
+  Platform.select({
+    web: { boxShadow: ['0 1px 3px rgba(16,42,51,0.06)', '0 4px 14px rgba(16,42,51,0.08)', '0 10px 30px rgba(16,42,51,0.14)'][level - 1] } as any,
+    default: { shadowColor: '#102A33', shadowOpacity: [0.06, 0.09, 0.15][level - 1], shadowRadius: [3, 10, 20][level - 1], shadowOffset: { width: 0, height: [1, 4, 8][level - 1] }, elevation: level * 2 },
+  }) as ViewStyle;
 
 export function Screen({
   children,
@@ -57,12 +89,12 @@ export function Screen({
       <ScrollView
         contentContainerStyle={s.screen}
         keyboardShouldPersistTaps="handled"
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} /> : undefined}
       >
         <View style={s.inner}>{children}</View>
       </ScrollView>
       {footer ? (
-        <View style={s.footer}>
+        <View style={[s.footer, shadow(3)]}>
           <View style={s.inner}>{footer}</View>
         </View>
       ) : null}
@@ -73,17 +105,18 @@ export function Screen({
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   if (onPress)
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }, style]} accessibilityRole="button">
+      <Pressable onPress={onPress} style={({ pressed }) => [s.card, shadow(1), pressed && { transform: [{ scale: 0.99 }], opacity: 0.92 }, style]} accessibilityRole="button">
         {children}
       </Pressable>
     );
-  return <View style={[s.card, style]}>{children}</View>;
+  return <View style={[s.card, shadow(1), style]}>{children}</View>;
 }
 
 export function T({
   children,
   size = 'md',
   bold,
+  weight,
   color,
   center,
   style,
@@ -92,15 +125,17 @@ export function T({
   children: ReactNode;
   size?: keyof typeof F;
   bold?: boolean;
+  weight?: '400' | '500' | '600' | '700' | '800';
   color?: string;
   center?: boolean;
   style?: any;
   numberOfLines?: number;
 }) {
+  const w = weight ?? (bold ? '700' : '400');
   return (
     <Text
       numberOfLines={numberOfLines}
-      style={[{ fontSize: F[size], color: color ?? C.text, fontWeight: bold ? '700' : '400', textAlign: center ? 'center' : 'left', lineHeight: F[size] * 1.4 }, style]}
+      style={[{ fontSize: F[size], color: color ?? C.text, fontWeight: w, textAlign: center ? 'center' : 'left', lineHeight: F[size] * 1.45 }, style]}
     >
       {children}
     </Text>
@@ -109,8 +144,8 @@ export function T({
 
 export function H({ children, sub }: { children: ReactNode; sub?: string }) {
   return (
-    <View style={{ marginTop: 8, marginBottom: 10 }}>
-      <T size="lg" bold>
+    <View style={{ marginTop: 14, marginBottom: 10 }}>
+      <T size="lg" weight="700">
         {children}
       </T>
       {sub ? (
@@ -129,18 +164,20 @@ export function Button({
   disabled,
   loading,
   small,
+  icon,
   style,
 }: {
   title: string;
   onPress: () => void | Promise<void>;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'accent';
   disabled?: boolean;
   loading?: boolean;
   small?: boolean;
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }) {
-  const bg = { primary: C.primary, secondary: C.primarySoft, danger: C.dangerSoft, ghost: 'transparent' }[variant];
-  const fg = { primary: '#fff', secondary: C.primaryDark, danger: C.danger, ghost: C.primary }[variant];
+  const bg = { primary: C.primary, accent: C.accent, secondary: C.primarySoft, danger: C.dangerSoft, ghost: C.card }[variant];
+  const fg = { primary: '#fff', accent: '#fff', secondary: C.primaryDark, danger: C.danger, ghost: C.primary }[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -149,23 +186,44 @@ export function Button({
       style={({ pressed }) => [
         s.btn,
         small && s.btnSmall,
-        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
+        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
         variant === 'ghost' && { borderWidth: 1, borderColor: C.border },
+        (variant === 'primary' || variant === 'accent') && !disabled && shadow(1),
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={{ color: fg, fontSize: small ? F.sm : F.md, fontWeight: '700' }}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {icon ? <Icon name={icon} size={small ? 16 : 19} color={fg} /> : null}
+          <Text style={{ color: fg, fontSize: small ? F.sm : F.md, fontWeight: '600' }}>{title}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {
+  const [focus, setFocus] = useState(false);
   return (
     <View style={{ marginBottom: 14 }}>
-      <T size="sm" bold style={{ marginBottom: 6 }}>
+      <T size="sm" weight="600" style={{ marginBottom: 6 }}>
         {label}
       </T>
-      <TextInput placeholderTextColor="#8A9799" {...props} style={[s.input, props.multiline && { minHeight: 84, textAlignVertical: 'top' }, props.style]} />
+      <TextInput
+        placeholderTextColor={C.subtle}
+        {...props}
+        onFocus={(e) => {
+          setFocus(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocus(false);
+          props.onBlur?.(e);
+        }}
+        style={[s.input, focus && { borderColor: C.primary, backgroundColor: '#fff' }, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, props.style]}
+      />
       {hint ? (
         <T size="xs" color={C.muted} style={{ marginTop: 4 }}>
           {hint}
@@ -196,8 +254,8 @@ export function Chips<V extends string | number>({
         accessibilityState={{ selected: active }}
         style={[s.chip, active && s.chipActive]}
       >
-        <Text style={{ color: active ? '#fff' : C.text, fontSize: F.sm, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
-        {o.sub ? <Text style={{ color: active ? '#E0F0EF' : C.muted, fontSize: F.xs }}>{o.sub}</Text> : null}
+        <Text style={{ color: active ? C.primaryDark : C.text, fontSize: F.sm, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
+        {o.sub ? <Text style={{ color: active ? C.primary : C.muted, fontSize: F.xs }}>{o.sub}</Text> : null}
       </Pressable>
     );
   });
@@ -218,18 +276,17 @@ export function Check({ checked, onChange, children }: { checked: boolean; onCha
       accessibilityState={{ checked }}
       style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 8 }}
     >
-      <View style={[s.box, checked && { backgroundColor: C.primary, borderColor: C.primary }]}>
-        {checked ? <Text style={{ color: '#fff', fontWeight: '900' }}>✓</Text> : null}
-      </View>
+      <View style={[s.box, checked && { backgroundColor: C.primary, borderColor: C.primary }]}>{checked ? <Icon name="checkmark" size={17} color="#fff" /> : null}</View>
       <View style={{ flex: 1 }}>{children}</View>
     </Pressable>
   );
 }
 
-export function Badge({ label, color = C.primary }: { label: string; color?: string }) {
+export function Badge({ label, color = C.primary, icon }: { label: string; color?: string; icon?: IconName }) {
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: color + '1A', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 }}>
-      <Text style={{ color, fontSize: F.xs, fontWeight: '700' }}>{label}</Text>
+    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: color + '17', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
+      {icon ? <Icon name={icon} size={13} color={color} /> : null}
+      <Text style={{ color, fontSize: F.xs, fontWeight: '600' }}>{label}</Text>
     </View>
   );
 }
@@ -240,23 +297,27 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
 
 export function Banner({ kind = 'info', children }: { kind?: 'info' | 'warn' | 'error'; children: ReactNode }) {
   const bg = { info: C.primarySoft, warn: C.warnSoft, error: C.dangerSoft }[kind];
-  const fg = { info: C.primaryDark, warn: '#6B4E00', error: C.danger }[kind];
+  const fg = { info: C.primaryDark, warn: '#7A5410', error: C.danger }[kind];
+  const icon: IconName = { info: 'information-circle', warn: 'shield-checkmark', error: 'alert-circle' }[kind] as IconName;
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 12, padding: 12, marginBottom: 12 }}>
-      <Text style={{ color: fg, fontSize: F.sm, lineHeight: F.sm * 1.45 }}>{children}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: 14, padding: 12, marginBottom: 12, flexDirection: 'row', gap: 10 }}>
+      <Icon name={icon} size={20} color={fg} />
+      <Text style={{ color: fg, fontSize: F.sm, lineHeight: F.sm * 1.5, flex: 1 }}>{children}</Text>
     </View>
   );
 }
 
 export function Empty({ icon, title, sub, action }: { icon: string; title: string; sub?: string; action?: ReactNode }) {
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 40, gap: 6 }}>
-      <Text style={{ fontSize: 44 }}>{icon}</Text>
-      <T bold center>
+    <View style={{ alignItems: 'center', paddingVertical: 36, gap: 8 }}>
+      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
+        {isIconName(icon) ? <Icon name={icon} size={44} color={C.primary} /> : <Text style={{ fontSize: 44 }}>{icon}</Text>}
+      </View>
+      <T weight="700" center>
         {title}
       </T>
       {sub ? (
-        <T size="sm" color={C.muted} center>
+        <T size="sm" color={C.muted} center style={{ maxWidth: 320 }}>
           {sub}
         </T>
       ) : null}
@@ -274,7 +335,7 @@ export function Loading() {
 }
 
 export function Divider() {
-  return <View style={{ height: 1, backgroundColor: C.border, marginVertical: 12 }} />;
+  return <View style={{ height: 1, backgroundColor: C.divider, marginVertical: 12 }} />;
 }
 
 export function callPhone(phone: string) {
@@ -348,15 +409,107 @@ export function useAction() {
   return { busy, error, setError, run };
 }
 
+/** Biểu tượng tròn có nền màu nhạt (lưới dịch vụ, menu). Nhận tên Ionicons hoặc emoji. */
+export function IconCircle({ icon, color = C.primary, size = 52 }: { icon: string; color?: string; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: color + '17', alignItems: 'center', justifyContent: 'center' }}>
+      {isIconName(icon) ? <Icon name={icon} size={size * 0.48} color={color} /> : <Text style={{ fontSize: size * 0.48 }}>{icon}</Text>}
+    </View>
+  );
+}
+
+/** Dòng menu kiểu danh sách cài đặt: biểu tượng · nhãn · giá trị · mũi tên. */
+export function MenuRow({
+  icon,
+  label,
+  value,
+  onPress,
+  badge,
+  danger,
+  last,
+  color,
+}: {
+  icon: string;
+  label: string;
+  value?: string;
+  onPress?: () => void;
+  badge?: string | number;
+  danger?: boolean;
+  last?: boolean;
+  color?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.divider },
+        pressed && { opacity: 0.6 },
+      ]}
+    >
+      <IconCircle icon={icon} size={38} color={danger ? C.danger : color ?? C.primary} />
+      <Text style={{ flex: 1, fontSize: F.md, color: danger ? C.danger : C.text, fontWeight: '500' }}>{label}</Text>
+      {badge != null && badge !== 0 ? (
+        <View style={{ backgroundColor: C.accent, borderRadius: 99, minWidth: 22, paddingHorizontal: 7, paddingVertical: 2, alignItems: 'center' }}>
+          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{badge}</Text>
+        </View>
+      ) : null}
+      {value ? <Text style={{ fontSize: F.sm, color: C.muted }}>{value}</Text> : null}
+      <Icon name="chevron-forward" size={18} color={C.subtle} />
+    </Pressable>
+  );
+}
+
+/** Tab ngang có gạch chân (như "Chờ làm · Lặp lại · Gói tháng"). */
+export function SegTabs<V extends string>({ tabs, value, onChange }: { tabs: { value: V; label: string; count?: number }[]; value: V; onChange: (v: V) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.divider }}>
+      {tabs.map((t) => {
+        const active = t.value === value;
+        return (
+          <Pressable key={t.value} onPress={() => onChange(t.value)} style={{ flex: 1, alignItems: 'center', paddingVertical: 14 }} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: F.md, fontWeight: active ? '700' : '500', color: active ? C.primary : C.muted }}>{t.label}</Text>
+              {t.count ? (
+                <View style={{ backgroundColor: active ? C.primary : C.border, borderRadius: 99, paddingHorizontal: 7, minWidth: 20, alignItems: 'center' }}>
+                  <Text style={{ color: active ? '#fff' : C.muted, fontSize: 12, fontWeight: '700' }}>{t.count}</Text>
+                </View>
+              ) : null}
+            </View>
+            <View style={{ position: 'absolute', bottom: -1, left: '20%', right: '20%', height: 3, borderRadius: 3, backgroundColor: active ? C.primary : 'transparent' }} />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Tiêu đề mục có liên kết "Xem tất cả". */
+export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, marginBottom: 12 }}>
+      <T size="lg" weight="700">
+        {title}
+      </T>
+      {action ? (
+        <Pressable onPress={onAction} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Text style={{ color: C.primary, fontWeight: '600', fontSize: F.sm }}>{action}</Text>
+          <Icon name="chevron-forward" size={15} color={C.primary} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   screen: { padding: 16, paddingBottom: 40 },
   inner: { width: '100%', maxWidth: 720, alignSelf: 'center' },
-  footer: { padding: 12, paddingBottom: 16, backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border },
-  card: { backgroundColor: C.card, borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E4EBEB' },
+  footer: { padding: 12, paddingBottom: 16, backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  card: { backgroundColor: C.card, borderRadius: 18, padding: 16, marginBottom: 12 },
   btn: { minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  btnSmall: { minHeight: 40, borderRadius: 10, paddingHorizontal: 14 },
-  input: { borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: F.md, backgroundColor: '#fff', color: C.text },
-  chip: { borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#fff', minHeight: 44, justifyContent: 'center' },
-  chipActive: { backgroundColor: C.primary, borderColor: C.primary },
-  box: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: C.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  btnSmall: { minHeight: 40, borderRadius: 11, paddingHorizontal: 14 },
+  input: { borderWidth: 1.5, borderColor: C.border, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, fontSize: F.md, backgroundColor: '#FAFBFB', color: C.text, fontFamily: FONT['400'] },
+  chip: { borderWidth: 1.5, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#fff', minHeight: 44, justifyContent: 'center' },
+  chipActive: { backgroundColor: C.primarySoft, borderColor: C.primary },
+  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: C.border, alignItems: 'center', justifyContent: 'center', marginTop: 1, backgroundColor: '#fff' },
 });

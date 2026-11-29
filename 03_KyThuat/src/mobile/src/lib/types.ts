@@ -76,6 +76,7 @@ export type BookingSummary = {
   payment_status: string;
   service_name: string;
   service_icon: string;
+  service_code?: string;
   hospital_short: string;
   hospital_name: string;
   helper_name: string | null;
@@ -110,7 +111,10 @@ export type Booking = {
   price: Quote & { helperEarning?: number; platformFee?: number };
   payment: { method: string; status: string };
   cancel: { reason: string; fee: number; by: string } | null;
-  review: { rating: number; tags: string[]; comment: string; tip: number } | null;
+  review: { rating: number; tags: string[]; comment: string; tip: number; admin_reply?: string | null } | null;
+  scheduleId: number | null;
+  userPackageId: number | null;
+  pointsEarned: number;
   events: BookingEvent[];
   can: { cancel: boolean; review: boolean; chat: boolean; accept: boolean; advance: boolean };
 };

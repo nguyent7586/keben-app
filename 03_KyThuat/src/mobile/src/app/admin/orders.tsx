@@ -25,7 +25,7 @@ export default function Orders() {
       {data?.map((b) => (
         <BookingCard key={b.id} b={b} />
       ))}
-      {data && !data.length ? <Empty icon="📭" title="Không có đơn" /> : null}
+      {data && !data.length ? <Empty icon="mail-open" title="Không có đơn" /> : null}
     </Screen>
   );
 }
