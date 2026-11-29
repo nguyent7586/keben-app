@@ -4,6 +4,10 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 02_SanPham/02_DinhHuongWebsite | v1.0 | Claude | Định hướng website: phân tích bTaskee for Business, sitemap, trang doanh nghiệp, quy tắc nội dung, checklist pháp lý, lộ trình triển khai |
+| 2026-11-29 | CLAUDE.md | v1.2 | Claude | Thêm liên kết checklist pháp lý website tại mục 6.6 |
+| 2026-11-29 | 01_ChienLuoc/01_LoTrinhKhoiNghiep | v1.0 | Claude | Tạo hướng dẫn khởi nghiệp 24 bước qua 5 giai đoạn, ngân sách, rủi ro, kế hoạch 30 ngày |
+| 2026-11-29 | CLAUDE.md | v1.1 | Claude | Đồng bộ mốc thời gian giai đoạn 1–3 với lộ trình chi tiết, thêm liên kết |
 | 2026-11-29 | Git | v1.0 | Claude | Khởi tạo kho Git (nhánh main) và .gitignore (loại trừ file tạm, bí mật, dữ liệu cá nhân) |
 | 2026-11-29 | CLAUDE.md | v1.0 | Claude | Tạo hồ sơ tổng quan dự án: bối cảnh, dịch vụ, lộ trình, tiếp cận khách hàng, đào tạo CTV, tài chính, gợi ý tên, hệ thống lưu trữ |
 | 2026-11-29 | Cấu trúc thư mục | v1.0 | Claude | Tạo 12 thư mục (00–10, 99) kèm README; các mục 00–09 có thư mục `_versions/` |

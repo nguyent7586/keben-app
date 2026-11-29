@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.0 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.2 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -77,6 +77,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 
 ## 3. Lộ trình phát triển (từ lúc bắt đầu)
 
+> Hướng dẫn chi tiết 24 bước: [01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md](01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md)
+
 ### Giai đoạn 0 — Nghiên cứu và xác thực ý tưởng (tháng 1–2)
 - Phỏng vấn ≥ 50 bệnh nhân/người nhà tại 3–5 bệnh viện; ≥ 10 nhân viên y tế/phòng CTXH bệnh viện.
 - Khảo sát đối thủ: dịch vụ "người nuôi bệnh" tự phát, nhóm Facebook, các app chăm sóc người già.
@@ -84,17 +86,17 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 - Thành lập pháp nhân (công ty TNHH/Cổ phần), thoả thuận cổ đông, phân chia vai trò.
 - **Kết quả cần có:** báo cáo nghiên cứu, bảng giá thử nghiệm, quyết định Go/No-go.
 
-### Giai đoạn 1 — Thí điểm thủ công, chưa cần app (tháng 2–4)
+### Giai đoạn 1 — Thí điểm thủ công, chưa cần app (tháng 3–5)
 - Vận hành bằng **Zalo OA + Google Form + hotline + bảng tính** để kiểm chứng nhu cầu trước khi tốn tiền làm app.
 - Tuyển và đào tạo 10–20 CTV đầu tiên.
 - Mục tiêu: 100–300 đơn, đo tỉ lệ quay lại, mức giá chấp nhận được, các tình huống phát sinh.
 
-### Giai đoạn 2 — MVP app (tháng 4–8)
+### Giai đoạn 2 — MVP app (tháng 5–9)
 - App khách + app CTV (Flutter hoặc React Native để ra cả iOS/Android), web admin.
 - Tính năng tối thiểu: đăng ký/đăng nhập OTP, chọn dịch vụ–bệnh viện–giờ, báo giá, ghép CTV (ban đầu admin ghép tay), thanh toán (chuyển khoản/VietQR, ví MoMo/ZaloPay, tiền mặt), chat, check-in, đánh giá.
 - Thí điểm tại 2–3 bệnh viện, 30–50 CTV.
 
-### Giai đoạn 3 — Mở rộng TP.HCM (tháng 9–18)
+### Giai đoạn 3 — Mở rộng TP.HCM (tháng 10–18)
 - Phủ 10–15 bệnh viện lớn, ghép đơn tự động, gói thành viên/gói tháng, kênh doanh nghiệp/bảo hiểm.
 - Ký hợp tác với phòng Công tác xã hội của bệnh viện (nếu được).
 
@@ -216,6 +218,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 8. Gọi vốn theo cột mốc: tự góp (Giai đoạn 0–1) → thiên thần/vườn ươm (MVP) → quỹ đầu tư (mở rộng).
 
 ### 6.6 Pháp lý & rủi ro cần xử lý sớm
+
+> Checklist pháp lý chi tiết cho website/app (Luật TMĐT 2025, Luật Bảo vệ dữ liệu cá nhân 2025…): [02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md](02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md) mục 6.
 - Đăng ký kinh doanh đúng ngành nghề (dịch vụ hỗ trợ, chăm sóc phi y tế; nền tảng thương mại điện tử — đăng ký/thông báo với Bộ Công Thương nếu có).
 - **Bảo vệ dữ liệu cá nhân & dữ liệu sức khoẻ** (dữ liệu nhạy cảm) theo quy định hiện hành về bảo vệ dữ liệu cá nhân — có chính sách quyền riêng tư, xin đồng ý rõ ràng, mã hoá, phân quyền truy cập.
 - Hợp đồng cộng tác với CTV (phân định trách nhiệm, thuế TNCN), điều khoản sử dụng cho khách.
