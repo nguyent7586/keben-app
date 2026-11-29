@@ -22,7 +22,7 @@ Nền tảng đặt **người hỗ trợ phi y tế** cho người bệnh, ngư
 ## Tài liệu chính
 - [Lộ trình khởi nghiệp 24 bước](01_ChienLuoc/01_LoTrinhKhoiNghiep_v1.0_20261129.md)
 - [Định hướng website & pháp lý](02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md)
-- [Kiến trúc ứng dụng](03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md)
+- [Kiến trúc ứng dụng](03_KyThuat/03_KienTrucUngDung_v0.3_20261129.md)
 - [Hướng dẫn đưa app lên mạng](03_KyThuat/03_HuongDanTrienKhai_v0.1_20261129.md)
 - [Nhận diện thương hiệu](06_Marketing/06_NhanDienThuongHieu_v0.1_20261129.md)
 
@@ -34,7 +34,7 @@ cd 03_KyThuat/src/server; npm.cmd install; npm.cmd start
 ```powershell
 cd 03_KyThuat/src/mobile; npm.cmd install; npx.cmd expo start
 ```
-Tài khoản thử và chi tiết: xem [Kiến trúc ứng dụng](03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md) mục 5.
+Tài khoản thử và chi tiết: xem [Kiến trúc ứng dụng](03_KyThuat/03_KienTrucUngDung_v0.3_20261129.md) mục 5.
 
 ## Triển khai
 Bản demo triển khai trên Render bằng [`render.yaml`](render.yaml) và [`03_KyThuat/src/Dockerfile`](03_KyThuat/src/Dockerfile).

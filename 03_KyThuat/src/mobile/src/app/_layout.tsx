@@ -96,6 +96,8 @@ function Gate() {
         <Stack.Screen name="schedule-form" options={{ title: 'Tạo lịch lặp lại' }} />
         <Stack.Screen name="become-helper" options={{ title: 'Trở thành người hỗ trợ' }} />
         <Stack.Screen name="business" options={{ title: 'Tài khoản doanh nghiệp' }} />
+        <Stack.Screen name="standing" options={{ title: 'Điểm uy tín & hạng' }} />
+        <Stack.Screen name="standings" options={{ title: 'Xếp hạng CTV & thưởng' }} />
       </Stack>
   );
 }

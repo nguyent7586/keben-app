@@ -8,6 +8,7 @@ export default function OpenJobs() {
   const { me } = useAuth();
   const status = me?.helper?.status;
   const { data, error, refreshing, refresh } = useLoad(() => api<BookingSummary[]>('/helper/jobs/open'), [], 15000);
+  const standing = useLoad(() => api<{ tierLabel: string; tier: string; windowMinutes: number }>('/helper/standing'));
   return (
     <Screen onRefresh={refresh} refreshing={refreshing}>
       {status === 'pending' ? (
@@ -15,6 +16,15 @@ export default function OpenJobs() {
       ) : null}
       {status === 'suspended' ? <Banner kind="error">Tài khoản đang tạm khóa. Vui lòng liên hệ điều phối.</Banner> : null}
       {status === 'active' && !me?.helper?.online ? <Banner kind="warn">Bạn đang tắt nhận đơn. Bật lại trong tab Hồ sơ.</Banner> : null}
+      {status === 'active' && standing.data ? (
+        <Banner>
+          {standing.data.tier === 'kim_cuong'
+            ? 'Hạng Kim cương: bạn được xem đơn mới trước người khác.'
+            : standing.data.tier === 'moi'
+              ? 'Hạng Mới: bạn được ưu tiên các đơn đi khám, nhập/xuất viện. Đơn khác mở cho bạn sau thời gian ưu tiên của người hỗ trợ hạng cao.'
+              : `Hạng ${standing.data.tierLabel}: đơn mới mở cho bạn sau tối đa ${standing.data.windowMinutes} phút (đơn gấp mở ngay). Nâng hạng để thấy đơn sớm hơn.`}
+        </Banner>
+      ) : null}
       {error ? <Banner kind="error">{error}</Banner> : null}
       {data?.map((b) => (
         <BookingCard key={b.id} b={b} showEarning />

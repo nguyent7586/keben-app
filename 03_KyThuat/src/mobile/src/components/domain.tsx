@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { Badge, C, Card, F, IconCircle, Row, T } from './ui';
-import { LEVEL, MOBILITY, SERVICE_COLOR, STATUS_COLOR, STATUS_STEPS, dateTime, money, serviceIcon } from '@/lib/format';
+import { LEVEL, MOBILITY, SERVICE_COLOR, STATUS_COLOR, STATUS_STEPS, TIER_STYLE, dateTime, money, serviceIcon } from '@/lib/format';
 import type { Booking, BookingSummary, HelperCard, PriceLine } from '@/lib/types';
 
 /** Dòng thông tin có biểu tượng nhỏ phía trước. */
@@ -89,6 +89,9 @@ export function HelperBox({ h, onPress }: { h: HelperCard; onPress?: () => void 
             {LEVEL[h.level]} · {h.jobsDone} lượt hỗ trợ{h.languages.includes('en') ? ' · Tiếng Anh' : ''}
           </T>
           <Row style={{ flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+            {h.tier && TIER_STYLE[h.tier.code] ? (
+              <Badge icon={TIER_STYLE[h.tier.code].icon as any} label={TIER_STYLE[h.tier.code].publicLabel} color={TIER_STYLE[h.tier.code].color} />
+            ) : null}
             {h.verifiedBackground ? <Badge icon="document-text-outline" label="Lý lịch tư pháp" color={C.success} /> : null}
             {h.verifiedHealth ? <Badge icon="fitness-outline" label="Khám sức khỏe" color={C.success} /> : null}
             {h.trainedModules.length >= 7 ? <Badge icon="school-outline" label="Đào tạo 7 module" color={C.success} /> : null}

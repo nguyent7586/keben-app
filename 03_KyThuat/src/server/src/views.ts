@@ -1,6 +1,7 @@
 import { all, get, run } from './db.ts';
 import { HttpError, type AuthUser } from './auth.ts';
 import { notify } from './loyalty.ts';
+import { publicTier } from './standing.ts';
 
 export const STATUS_LABEL: Record<string, string> = {
   pending: 'Đang tìm người hỗ trợ',
@@ -42,6 +43,7 @@ export function helperCard(helperId: number | null) {
     verifiedHealth: !!h.verified_health,
     trainedModules: parseJson<string[]>(h.trained_modules, []),
     languages: parseJson<string[]>(h.languages, ['vi']),
+    tier: publicTier(h.id),
   };
 }
 

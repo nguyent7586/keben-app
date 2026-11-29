@@ -107,7 +107,54 @@ export function seedExtras() {
 }
 
 if (import.meta.main) {
-  db.exec('DELETE FROM notifications; DELETE FROM transactions; DELETE FROM user_vouchers; DELETE FROM rewards; DELETE FROM addresses; DELETE FROM blocks; DELETE FROM user_packages; DELETE FROM package_plans; DELETE FROM helper_applications; DELETE FROM business_leads; DELETE FROM audit_logs; DELETE FROM consents; DELETE FROM complaints; DELETE FROM favorites; DELETE FROM reviews; DELETE FROM messages; DELETE FROM booking_events; DELETE FROM bookings; DELETE FROM schedules; DELETE FROM patients; DELETE FROM promotions; DELETE FROM helper_profiles; DELETE FROM users; DELETE FROM services; DELETE FROM hospitals; DELETE FROM otp_codes; DELETE FROM sqlite_sequence;');
+  db.exec('DELETE FROM helper_incidents; DELETE FROM settings; DELETE FROM notifications; DELETE FROM transactions; DELETE FROM user_vouchers; DELETE FROM rewards; DELETE FROM addresses; DELETE FROM blocks; DELETE FROM user_packages; DELETE FROM package_plans; DELETE FROM helper_applications; DELETE FROM business_leads; DELETE FROM audit_logs; DELETE FROM consents; DELETE FROM complaints; DELETE FROM favorites; DELETE FROM reviews; DELETE FROM messages; DELETE FROM booking_events; DELETE FROM bookings; DELETE FROM schedules; DELETE FROM patients; DELETE FROM promotions; DELETE FROM helper_profiles; DELETE FROM users; DELETE FROM services; DELETE FROM hospitals; DELETE FROM otp_codes; DELETE FROM sqlite_sequence;');
   seed();
   seedExtras();
+}
+
+/**
+ * Lịch sử mẫu cho bản demo: CTV đầu tiên có 18 đơn đã hoàn thành, đánh giá tốt → hạng Vàng,
+ * để xem được điểm uy tín, ưu tiên nhận đơn, thưởng doanh số. Không chạy với CSDL kiểm thử.
+ */
+export function seedDemoStanding() {
+  const helper = get<{ id: number }>('SELECT id FROM users WHERE phone = ?', TEST_ACCOUNTS.helpers[0]);
+  const customer = get<{ id: number }>('SELECT id FROM users WHERE phone = ?', TEST_ACCOUNTS.customer);
+  if (!helper || !customer) return;
+  if (get("SELECT 1 FROM bookings WHERE code LIKE 'MAU-%' LIMIT 1")) return;
+  const hospital = get<{ id: number }>('SELECT id FROM hospitals ORDER BY id LIMIT 1')!.id;
+  const svc = (code: string) => get<{ id: number; base_price: number; base_hours: number }>('SELECT id, base_price, base_hours FROM services WHERE code = ?', code);
+  const kham = svc('DI_KHAM');
+  const truc = svc('TRUC_CA');
+  if (!kham || !truc) return;
+  tx(() => {
+    const patient =
+      get<{ id: number }>('SELECT id FROM patients WHERE owner_id = ? AND deleted_at IS NULL LIMIT 1', customer.id)?.id ??
+      Number(run("INSERT INTO patients (owner_id, name, relation, patient_consent) VALUES (?, 'Bà Tám (mẫu)', 'cha_me', 1)", customer.id).lastInsertRowid);
+    for (let i = 0; i < 18; i++) {
+      const s = i % 3 === 0 ? truc : kham;
+      const start = new Date(Date.now() - (i * 2 + 1) * 86400000);
+      start.setUTCHours(1, 0, 0, 0); // 8:00 giờ Việt Nam
+      const iso = start.toISOString();
+      const gross = s.base_price;
+      const fee = Math.round(gross * 0.22);
+      const id = Number(
+        run(
+          `INSERT INTO bookings (code, customer_id, patient_id, service_id, hospital_id, helper_id, start_at, hours, status,
+             base_amount, total_amount, platform_fee, helper_earning, payment_status, payment_method)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?, ?, ?, ?, 'paid', 'bank_qr')`,
+          `MAU-${String(i + 1).padStart(3, '0')}`, customer.id, patient, s.id, hospital, helper.id, iso, s.base_hours, gross, gross, fee, gross - fee,
+        ).lastInsertRowid,
+      );
+      const t = iso.replace('T', ' ').slice(0, 19);
+      run("INSERT INTO booking_events (booking_id, author_id, kind, status, message, created_at) VALUES (?, ?, 'checkin', 'in_progress', 'Đã đến và bắt đầu hỗ trợ.', ?)", id, helper.id, t);
+      for (let u = 0; u < Math.max(1, Math.floor(s.base_hours / 2)); u++) {
+        run("INSERT INTO booking_events (booking_id, author_id, kind, message, created_at) VALUES (?, ?, 'update', 'Cập nhật cho người nhà.', ?)", id, helper.id, t);
+      }
+      run("INSERT INTO booking_events (booking_id, author_id, kind, status, message, created_at) VALUES (?, ?, 'status', 'completed', 'Đã hoàn thành dịch vụ.', ?)", id, helper.id, t);
+      run(
+        `INSERT INTO reviews (booking_id, customer_id, helper_id, rating, tags, checks, created_at) VALUES (?, ?, ?, ?, '["Đúng giờ","Chu đáo"]', '{"onTime":true,"polite":true,"careful":true,"informed":true}', ?)`,
+        id, customer.id, helper.id, i === 4 ? 4 : 5, t,
+      );
+    }
+  });
 }

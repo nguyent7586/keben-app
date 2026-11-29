@@ -44,7 +44,7 @@ Giả định: hoa hồng nền tảng 22%, giá khách trả đã gồm thuế 
 
 ## 3. Đầu tư ban đầu tối thiểu (một lần)
 
-Nguyên tắc: **không thuê làm app** (bản MVP đã có sẵn, xem [03_KyThuat](../03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md)), **không thuê văn phòng**, **không tuyển nhân viên chính thức trước khi có đơn**.
+Nguyên tắc: **không thuê làm app** (bản MVP đã có sẵn, xem [03_KyThuat](../03_KyThuat/03_KienTrucUngDung_v0.3_20261129.md)), **không thuê văn phòng**, **không tuyển nhân viên chính thức trước khi có đơn**.
 
 | Hạng mục | Số tiền (triệu đồng) | Ghi chú cách tiết kiệm |
 |---|---|---|

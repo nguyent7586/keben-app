@@ -1,7 +1,7 @@
 # Hướng dẫn đưa app lên mạng (bản demo trực tuyến)
 
 > **Phiên bản:** v0.1 · **Ngày:** 2026-11-29 · **Mục:** 03_KyThuat
-> **Liên quan:** [Kiến trúc ứng dụng](03_KienTrucUngDung_v0.2_20261129.md) · [Pháp lý website](../02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md)
+> **Liên quan:** [Kiến trúc ứng dụng](03_KienTrucUngDung_v0.3_20261129.md) · [Pháp lý website](../02_SanPham/02_DinhHuongWebsite_v1.0_20261129.md)
 
 ---
 

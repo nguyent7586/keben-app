@@ -5,6 +5,7 @@ import { normalizePhone } from './auth.ts';
 import { addEvent, bookingSummary, bookingView, helperCard, parseJson } from '../views.ts';
 import { notify } from '../loyalty.ts';
 import { onCancelled } from '../bookings.ts';
+import { bonusBoard, currentMonth, helperStanding, setBonusEnabled } from '../standing.ts';
 
 export const adminRouter = Router();
 const admin = requireAuth('admin');
@@ -88,6 +89,7 @@ adminRouter.get('/admin/helpers', admin, (_req, res) => {
       ...r,
       rating: r.rating_count ? Math.round((r.rating_sum / r.rating_count) * 10) / 10 : null,
       hospital_ids: parseJson(r.hospital_ids, []),
+      standing: (({ tier, tierLabel, score, stars, jobs90 }) => ({ tier, tierLabel, score, stars, jobs90 }))(helperStanding(r.id)),
     })),
   );
 });
@@ -144,5 +146,59 @@ adminRouter.patch('/admin/complaints/:id', admin, (req, res) => {
   const status = ['open', 'processing', 'resolved'].includes(req.body?.status) ? req.body.status : 'processing';
   run('UPDATE complaints SET status = ?, resolution = COALESCE(?, resolution) WHERE id = ?', status, req.body?.resolution ?? null, Number(req.params.id));
   audit(req.user!.id, 'admin_complaint', `${req.params.id}:${status}`);
+  res.json({ ok: true });
+});
+
+// ---------- Đánh giá CTV, hạng, thưởng doanh số ----------
+
+/** Bảng xếp hạng và thưởng doanh số tháng (đã áp trần 25%/CTV, trần quỹ 10%, công tắc bật thưởng). */
+adminRouter.get('/admin/standings', admin, (req, res) => {
+  const month = /^\d{4}-\d{2}$/.test(String(req.query.month ?? '')) ? String(req.query.month) : currentMonth();
+  res.json(bonusBoard(month));
+});
+
+/** Chốt 3: chỉ bật thưởng tiền khi nền tảng đã có lãi 2 tháng liên tiếp (quản trị xác nhận). */
+adminRouter.post('/admin/settings/bonus', admin, (req, res) => {
+  const on = req.body?.enabled === true;
+  setBonusEnabled(on);
+  audit(req.user!.id, 'admin_bonus_toggle', on ? 'on' : 'off');
+  res.json({ ok: true, enabled: on });
+});
+
+/** Ghi nhận sự việc ảnh hưởng điểm uy tín: bỏ đơn, khiếu nại đã xác minh, vi phạm quy tắc ứng xử. */
+adminRouter.post('/admin/helpers/:id/incidents', admin, (req, res) => {
+  const id = Number(req.params.id);
+  if (!get('SELECT 1 FROM helper_profiles WHERE user_id = ?', id)) throw new HttpError(404, 'Không tìm thấy cộng tác viên');
+  const kind = ['late_release', 'no_show', 'complaint', 'violation'].includes(req.body?.kind) ? req.body.kind : null;
+  if (!kind) throw new HttpError(400, 'Loại sự việc không hợp lệ');
+  const note = String(req.body?.note ?? '').trim().slice(0, 500);
+  if (note.length < 5) throw new HttpError(400, 'Vui lòng ghi rõ nội dung đã xác minh');
+  run(
+    'INSERT INTO helper_incidents (helper_id, booking_id, kind, note, created_by) VALUES (?, ?, ?, ?, ?)',
+    id, req.body?.bookingId ? Number(req.body.bookingId) : null, kind, note, req.user!.id,
+  );
+  audit(req.user!.id, 'admin_incident', `${id}:${kind}`);
+  res.status(201).json({ ok: true, standing: helperStanding(id) });
+});
+
+/** Đánh giá thấp kèm giải trình của CTV, để xác minh. */
+adminRouter.get('/admin/reviews', admin, (_req, res) => {
+  res.json(
+    all(
+      `SELECT r.booking_id, b.code, r.rating, r.comment, r.checks, r.low_reason, r.extra_money, r.helper_note, r.excluded, r.created_at,
+              u.name helper_name, r.helper_id
+       FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN users u ON u.id = r.helper_id
+       WHERE r.rating <= 3 OR r.extra_money = 1 ORDER BY r.created_at DESC LIMIT 100`,
+    ).map((r) => ({ ...r, checks: parseJson(r.checks, {}) })),
+  );
+});
+
+/** Loại (hoặc khôi phục) một đánh giá khỏi điểm: đánh giá oan đã xác minh, xúc phạm, phân biệt. */
+adminRouter.post('/admin/reviews/:bookingId/exclude', admin, (req, res) => {
+  const bookingId = Number(req.params.bookingId);
+  const excluded = req.body?.excluded !== false;
+  const r = run('UPDATE reviews SET excluded = ? WHERE booking_id = ?', excluded ? 1 : 0, bookingId);
+  if (r.changes !== 1) throw new HttpError(404, 'Không tìm thấy đánh giá');
+  audit(req.user!.id, 'admin_review_exclude', `${bookingId}:${excluded ? 1 : 0}`);
   res.json({ ok: true });
 });

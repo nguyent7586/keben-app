@@ -94,3 +94,12 @@ export const SERVICE_ICON: Record<string, string> = {
 export const serviceIcon = (code: string | undefined, fallback = 'heart') => SERVICE_ICON[code ?? ''] ?? fallback;
 export const SERVICE_TAG: Record<string, string> = { TAI_KHAM: 'Gói tháng', TRUC_CA: 'Phổ biến' };
 export const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+/** Hạng CTV (chính sách đánh giá, ưu tiên, thưởng): biểu tượng, màu, lời hiển thị cho khách. */
+export const TIER_STYLE: Record<string, { icon: string; color: string; publicLabel: string }> = {
+  kim_cuong: { icon: 'diamond', color: '#2563EB', publicLabel: 'Được yêu thích' },
+  vang: { icon: 'medal', color: '#B7791F', publicLabel: 'Đánh giá cao' },
+  bac: { icon: 'ribbon', color: '#64748B', publicLabel: 'Bạc' },
+  moi: { icon: 'sparkles', color: '#0F766E', publicLabel: 'Người hỗ trợ mới' },
+  can_cai_thien: { icon: 'alert-circle', color: '#DC4C4C', publicLabel: 'Cần cải thiện' },
+};

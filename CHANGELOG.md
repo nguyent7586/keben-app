@@ -4,6 +4,15 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 03_KyThuat/src (app + API) | v0.3 | Claude | Đưa chính sách đánh giá CTV vào app: đánh giá mở rộng (Có/Chưa, câu an toàn, lý do), điểm uy tín, 5 hạng, ưu tiên nhận đơn theo hạng, báo nghỉ, màn điểm của CTV, màn xếp hạng & thưởng của quản trị (trần 25%, quỹ 10%, công tắc bật); kiểm thử 10/10 đạt |
+| 2026-11-29 | 03_KyThuat/03_KienTrucUngDung | v0.3 | Claude | Mô tả tính năng v0.3, API và bảng mới, kết quả kiểm thử; v0.2 chuyển vào _versions/ |
+| 2026-11-29 | 05_CongTacVien/05_ChinhSachDanhGiaUuTienThuong | v0.1 | Claude | Bộ đánh giá của khách (sao + 5 câu Có/Chưa + câu an toàn), chống đánh giá sai lệch, điểm sao hiệu chỉnh 90 ngày, điểm uy tín 0–100, 5 hạng CTV, ưu tiên nhận đơn (cửa sổ 20/10 phút), thưởng doanh số 4 mốc với 3 chốt an toàn lợi nhuận |
+| 2026-11-29 | 04_VanHanh/04_SOP02 | v0.2 | Claude | Ghép CTV ưu tiên theo hạng, điểm uy tín; dành 20% đơn đơn giản cho CTV mới; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | 05_CongTacVien/05_DinhHuongTuyenDungDaoTaoGiuChan | v0.2 | Claude | Mục 6.3: thay thưởng chất lượng tháng bằng thưởng doanh số theo hạng; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | 07_TaiChinh/_CongCu/mo_hinh_hoa_von.py | — | Claude | Thêm tham số BONUS (quỹ thưởng CTV) và kịch bản 8%, 15% |
+| 2026-11-29 | CLAUDE.md | v1.12 | Claude | Mục 5.4 trỏ sang chính sách đánh giá, ưu tiên, thưởng |
+| 2026-11-29 | 05_CongTacVien/05_DinhHuongTuyenDungDaoTaoGiuChan | v0.1 | Claude | Định hướng CTV: nhu cầu theo bậc, 5 nhóm ứng viên, kênh tuyển, quy trình 7 bước và câu hỏi tình huống, khoá đào tạo 4 ngày, sát hạch, đi kèm, cấp bậc 75/78/80%, thu nhập dự kiến (giả định), thưởng, phúc lợi, hành trình 90 ngày, kỷ luật, pháp lý, chỉ số |
+| 2026-11-29 | CLAUDE.md | v1.11 | Claude | Mục 5 trỏ sang định hướng tuyển, đào tạo, giữ chân CTV |
 | 2026-11-29 | 02_SanPham/02_BangGiaGoiCotLoi | v0.2 | Claude | Thêm 5 sản phẩm bổ sung (tiếng Anh/Hoa/Khmer, lấy thuốc hộ, tái khám rút gọn 169.000đ, phụ mẹ đưa con đi khám, trông bệnh tại nhà ở GĐ3); 4 gói cốt lõi và giá giữ nguyên; v0.1 chuyển vào _versions/ |
 | 2026-11-29 | 01_ChienLuoc/01_PhanTichDoiThuCare247 | v0.2 | Claude | Theo quyết định trưởng dự án: đối thủ chỉ để tham khảo bổ sung sản phẩm, giữ nguyên nền tảng chiến lược; bỏ đề xuất thử hạ giá trông bệnh; v0.1 chuyển vào _versions/ |
 | 2026-11-29 | CLAUDE.md, SOP, định hướng vận hành | — | Claude | Cập nhật liên kết sang bảng giá v0.2 |

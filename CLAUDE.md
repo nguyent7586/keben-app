@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.10 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.12 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -97,7 +97,7 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 
 ### Giai đoạn 2 — MVP app (tháng 5–9)
 - App khách + app CTV (Flutter hoặc React Native để ra cả iOS/Android), web admin.
-- Mã nguồn MVP đã có: [03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md](03_KyThuat/03_KienTrucUngDung_v0.2_20261129.md) (Expo + Node.js, chạy iOS/Android/Web).
+- Mã nguồn MVP đã có: [03_KyThuat/03_KienTrucUngDung_v0.3_20261129.md](03_KyThuat/03_KienTrucUngDung_v0.3_20261129.md) (Expo + Node.js, chạy iOS/Android/Web).
 - Tính năng tối thiểu: đăng ký/đăng nhập OTP, chọn dịch vụ–bệnh viện–giờ, báo giá, ghép CTV (ban đầu admin ghép tay), thanh toán (chuyển khoản/VietQR, ví MoMo/ZaloPay, tiền mặt), chat, check-in, đánh giá.
 - Thí điểm tại 2–3 bệnh viện, 30–50 CTV.
 
@@ -141,6 +141,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 
 ## 5. Cộng tác viên: tuyển chọn, đào tạo, quản lý
 
+> Định hướng chi tiết (kênh tuyển, câu hỏi phỏng vấn, khoá đào tạo 4 ngày, cấp bậc và thu nhập, giữ chân lâu dài): [05_CongTacVien/05_DinhHuongTuyenDungDaoTaoGiuChan_v0.2_20261129.md](05_CongTacVien/05_DinhHuongTuyenDungDaoTaoGiuChan_v0.2_20261129.md)
+
 ### 5.1 Nguồn tuyển
 - Sinh viên y, điều dưỡng, CTXH (làm part-time), người từng làm nuôi bệnh, phụ nữ trung niên, người về hưu khoẻ mạnh, nhân viên y tế nghỉ hưu.
 
@@ -167,6 +169,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 - Tài liệu đào tạo lưu tại `05_CongTacVien/` và có phiên bản. Tái đào tạo định kỳ 6 tháng/lần, khi có quy trình mới phải cập nhật cho toàn bộ CTV.
 
 ### 5.4 Cấp bậc và đãi ngộ
+
+> Đánh giá của khách, hạng CTV, ưu tiên nhận đơn và thưởng doanh số (thưởng ≤ 25% biên nền tảng từ đơn của CTV, chỉ bật khi nền tảng có lãi): [05_CongTacVien/05_ChinhSachDanhGiaUuTienThuong_v0.1_20261129.md](05_CongTacVien/05_ChinhSachDanhGiaUuTienThuong_v0.1_20261129.md)
 - **Cấp bậc:** Tập sự → Chính thức → Cấp cao → Trưởng nhóm khu vực (theo số đơn, điểm đánh giá, thâm niên).
 - Cấp càng cao, tỉ lệ ăn chia càng tốt và được ưu tiên nhận đơn giá trị cao.
 - Thưởng theo tuần/tháng, bảo hiểm tai nạn cho CTV, quỹ hỗ trợ khi rủi ro.

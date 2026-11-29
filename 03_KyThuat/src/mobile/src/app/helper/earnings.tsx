@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { api } from '@/lib/api';
 import { LEVEL, dateTime, money } from '@/lib/format';
 import { Stars } from '@/components/domain';
-import { C, Card, H, Loading, Row, Screen, T, useLoad } from '@/components/ui';
+import { Button, C, Card, H, Loading, Row, Screen, T, useLoad } from '@/components/ui';
 
 type Sum = { n: number; total: number };
 type Earn = { today: Sum; week: Sum; month: Sum; all: Sum; rating: number | null; ratingCount: number; level: string; recent: any[] };
@@ -40,8 +40,9 @@ export default function Earnings() {
         </T>
         <Stars value={data.rating} />
         <T size="xs" color={C.muted}>
-          {data.ratingCount} lượt đánh giá. Cấp bậc cao hơn được ưu tiên đơn giá trị cao và tỉ lệ ăn chia tốt hơn.
+          {data.ratingCount} lượt đánh giá. Cấp bậc cao hơn được tỉ lệ ăn chia tốt hơn; hạng uy tín cao được ưu tiên nhận đơn và thưởng doanh số.
         </T>
+        <Button title="Xem điểm uy tín, hạng & thưởng" icon="trophy-outline" variant="secondary" small style={{ marginTop: 10 }} onPress={() => router.push('/standing')} />
       </Card>
       <H>Đơn đã hoàn thành</H>
       {data.recent.map((r) => (

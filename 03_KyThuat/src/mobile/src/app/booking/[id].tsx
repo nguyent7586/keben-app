@@ -20,6 +20,7 @@ export default function BookingDetail() {
   const role = me?.user.role;
   const { data: b, setData, error, refreshing, refresh } = useLoad(() => api<Booking>(`/bookings/${id}`), [id], 10000);
   const [update, setUpdate] = useState('');
+  const [releaseReason, setReleaseReason] = useState('');
   const a = useAction();
 
   if (!b) return error ? <Banner kind="error">{error}</Banner> : <Loading />;
@@ -79,6 +80,27 @@ export default function BookingDetail() {
       {role === 'helper' && b.can.advance ? (
         <Card>
           <Button title={ADVANCE_LABEL[b.status]} loading={a.busy} onPress={() => act(() => api(`/helper/jobs/${b.id}/advance`, { body: {} }))} />
+          {b.status === 'assigned' ? (
+            <View style={{ marginTop: 14 }}>
+              <Field label="Báo nghỉ (nếu không thể đi)" value={releaseReason} onChangeText={setReleaseReason} placeholder="Lý do, ví dụ: ốm đột xuất" />
+              <T size="xs" color={C.muted} style={{ marginBottom: 8 }}>
+                Báo nghỉ trước giờ hẹn hơn 12 tiếng không ảnh hưởng điểm uy tín. Báo muộn hơn sẽ bị ghi nhận vào độ tin cậy.
+              </T>
+              <Button
+                title="Báo nghỉ đơn này"
+                variant="danger"
+                small
+                disabled={releaseReason.trim().length < 5}
+                onPress={async () => {
+                  if (!(await confirm('Báo nghỉ?', 'Đơn sẽ được chuyển cho người hỗ trợ khác.', 'Báo nghỉ'))) return;
+                  a.run(async () => {
+                    await api(`/helper/jobs/${b.id}/release`, { body: { reason: releaseReason } });
+                    router.back();
+                  });
+                }}
+              />
+            </View>
+          ) : null}
           {['on_the_way', 'in_progress'].includes(b.status) ? (
             <View style={{ marginTop: 14 }}>
               <Field label="Cập nhật cho người nhà" value={update} onChangeText={setUpdate} placeholder="Ví dụ: Đã lấy số 125, chờ khám phòng 12" multiline />

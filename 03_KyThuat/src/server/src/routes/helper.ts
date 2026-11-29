@@ -3,6 +3,7 @@ import { HttpError, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
 import { addEvent, bookingSummary, bookingView, parseJson } from '../views.ts';
 import { onCompleted } from '../bookings.ts';
+import { activeTiers, helperStanding, jobMeta, minutesLeft, monthlyBonus, TIERS } from '../standing.ts';
 
 export const helperRouter = Router();
 const helper = requireAuth('helper');
@@ -50,7 +51,15 @@ helperRouter.get('/helper/jobs/open', helper, (req, res) => {
     req.user!.id,
     ...hospitals,
   ).map(({ customer_name, total_amount, ...r }) => r);
-  res.json(rows.reverse());
+  // Ưu tiên theo hạng: CTV hạng cao thấy đơn trước (cửa sổ ưu tiên), CTV mới được ưu tiên đơn đơn giản.
+  const { tier } = helperStanding(req.user!.id);
+  const present = activeTiers();
+  const meta = jobMeta(rows.map((r) => r.id));
+  const visible = rows.filter((r) => {
+    const m = meta.get(r.id);
+    return m ? minutesLeft(m, req.user!.id, tier, present) === 0 : false;
+  });
+  res.json(visible.reverse());
 });
 
 helperRouter.post('/helper/jobs/:id/accept', helper, (req, res) => {
@@ -66,6 +75,12 @@ helperRouter.post('/helper/jobs/:id/accept', helper, (req, res) => {
     req.user!.id,
   );
   if (clash) throw new HttpError(409, 'Bạn đã có đơn khác trùng thời gian');
+  const m = jobMeta([id]).get(id);
+  if (m) {
+    const left = minutesLeft(m, req.user!.id, helperStanding(req.user!.id).tier, activeTiers());
+    if (left === null) throw new HttpError(403, 'Đơn này cần người hỗ trợ có điểm uy tín cao hơn');
+    if (left > 0) throw new HttpError(409, `Đơn đang trong thời gian ưu tiên cho người hỗ trợ hạng cao hơn, vui lòng thử lại sau ${left} phút`);
+  }
   if (get('SELECT 1 FROM bookings b JOIN blocks bl ON bl.customer_id = b.customer_id WHERE b.id = ? AND bl.helper_id = ?', id, req.user!.id)) {
     throw new HttpError(403, 'Bạn không thể nhận đơn này');
   }
@@ -144,4 +159,48 @@ helperRouter.get('/helper/earnings', helper, (req, res) => {
       req.user!.id,
     ),
   });
+});
+
+/** CTV báo nghỉ một đơn đã nhận: đơn quay lại hàng chờ. Báo dưới 12 giờ trước giờ hẹn bị ghi nhận vào độ tin cậy. */
+helperRouter.post('/helper/jobs/:id/release', helper, (req, res) => {
+  const id = Number(req.params.id);
+  const b = get('SELECT status, helper_id, start_at, code FROM bookings WHERE id = ?', id);
+  if (!b || b.helper_id !== req.user!.id) throw new HttpError(404, 'Không tìm thấy đơn');
+  if (b.status !== 'assigned') throw new HttpError(400, 'Chỉ báo nghỉ được khi chưa bắt đầu đi');
+  const reason = String(req.body?.reason ?? '').trim().slice(0, 300);
+  if (reason.length < 5) throw new HttpError(400, 'Vui lòng ghi lý do báo nghỉ');
+  const late = Date.parse(b.start_at) - Date.now() < 12 * 3600000;
+  tx(() => {
+    run("UPDATE bookings SET helper_id = NULL, status = 'pending' WHERE id = ? AND status = 'assigned'", id);
+    addEvent(id, req.user!.id, 'status', 'Người hỗ trợ đã báo nghỉ. Hệ thống đang tìm người thay.', 'pending');
+    if (late) run("INSERT INTO helper_incidents (helper_id, booking_id, kind, note) VALUES (?, ?, 'late_release', ?)", req.user!.id, id, reason);
+  });
+  audit(req.user!.id, 'job_release', `${id}:${late ? 'late' : 'ok'}`);
+  res.json({ ok: true, late });
+});
+
+/** Điểm uy tín, hạng, thưởng doanh số tháng của CTV (minh bạch với CTV). */
+helperRouter.get('/helper/standing', helper, (req, res) => {
+  activeProfile(req.user!.id);
+  const standing = helperStanding(req.user!.id);
+  res.json({
+    ...standing,
+    windowMinutes: TIERS[standing.tier].window,
+    bonus: monthlyBonus(req.user!.id, undefined, standing),
+    lowReviews: all(
+      `SELECT r.booking_id, b.code, r.rating, r.comment, r.low_reason, r.helper_note, r.excluded, r.created_at
+       FROM reviews r JOIN bookings b ON b.id = r.booking_id
+       WHERE r.helper_id = ? AND r.rating <= 3 ORDER BY r.created_at DESC LIMIT 20`,
+      req.user!.id,
+    ),
+  });
+});
+
+/** CTV gửi giải trình cho đánh giá thấp (CSKH xác minh, có thể loại khỏi điểm). */
+helperRouter.post('/helper/reviews/:bookingId/note', helper, (req, res) => {
+  const note = String(req.body?.note ?? '').trim().slice(0, 500);
+  if (note.length < 5) throw new HttpError(400, 'Vui lòng ghi nội dung giải trình');
+  const r = run('UPDATE reviews SET helper_note = ? WHERE booking_id = ? AND helper_id = ?', note, Number(req.params.bookingId), req.user!.id);
+  if (r.changes !== 1) throw new HttpError(404, 'Không tìm thấy đánh giá');
+  res.json({ ok: true });
 });

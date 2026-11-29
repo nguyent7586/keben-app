@@ -6,6 +6,7 @@ TAKE = 0.22          # hoa hồng nền tảng
 PAY_FEE = 0.015      # phí cổng thanh toán (tính trên giá trị đơn)
 VAR_REF = 8          # hoa hồng giới thiệu + khuyến mãi đơn đầu, bình quân/đơn
 VAR_OPS = 5          # chi phí xử lý đơn (gọi điện, Zalo ZNS, SMS)
+BONUS = 0.0          # quỹ thưởng CTV, tính bằng % biên đóng góp (chính sách đánh giá & thưởng)
 VAT = 0.10           # thuế GTGT trên phần hoa hồng (thận trọng 10%; giá khách trả đã gồm thuế)
 
 # dịch vụ: (giá khách trả, quỹ rủi ro/bảo hiểm CTV mỗi đơn)
@@ -16,7 +17,7 @@ SERVICES = {
 }
 
 def contrib(price, risk, take=TAKE):
-    return price * take / (1 + VAT) - price * PAY_FEE - risk - VAR_REF - VAR_OPS
+    return (price * take / (1 + VAT) - price * PAY_FEE - risk - VAR_REF - VAR_OPS) * (1 - BONUS)
 
 MIX = {'Đi cùng khám 4 giờ': 0.5, 'Trực ca ngày 12 giờ': 0.3, 'Trực ca đêm 12 giờ': 0.2}
 
@@ -92,3 +93,11 @@ if __name__ == '__main__':
     _, c2 = avg({'Đi cùng khám 4 giờ': 0.3, 'Trực ca ngày 12 giờ': 0.4, 'Trực ca đêm 12 giờ': 0.3}, 0.25)
     print(f'  Biên TB khi kết hợp: {c2:.1f}; hoà vốn bậc A {12000/c2:.0f}, B {32000/c2:.0f}, C {85000/c2:.0f}')
     print(f'Tổng vốn cần chuẩn bị: {INITIAL + RESERVE}')
+    print()
+    print('Quỹ thưởng CTV (kỷ luật lên bậc):')
+    for b in (0.08, 0.15):
+        BONUS = b
+        _, cb = avg()
+        _, fp, pb, low = run(thresholds=DISCIPLINED)
+        print(f'  Quỹ {b:.0%} biên: biên TB {cb:.1f}, hoà vốn bậc A {12000/cb:.0f} đơn, có lãi tháng {fp}, hoàn vốn tháng {pb}, đáy {low}')
+    BONUS = 0.0

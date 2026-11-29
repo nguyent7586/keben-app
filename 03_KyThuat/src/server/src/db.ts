@@ -341,6 +341,29 @@ addColumn('bookings', 'points_earned', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('complaints', 'claim_amount', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('reviews', 'admin_reply', 'TEXT');
 
+// ---------- v0.3: đánh giá CTV, điểm uy tín, hạng, thưởng doanh số ----------
+addColumn('reviews', 'checks', "TEXT NOT NULL DEFAULT '{}'"); // 4 câu Có/Chưa: onTime, polite, careful, informed
+addColumn('reviews', 'extra_money', 'INTEGER NOT NULL DEFAULT 0'); // câu an toàn: có ai đòi thêm tiền ngoài phiếu
+addColumn('reviews', 'low_reason', 'TEXT'); // khi 1–3 sao: helper | hospital | other
+addColumn('reviews', 'excluded', 'INTEGER NOT NULL DEFAULT 0'); // quản trị loại khỏi điểm (đánh giá oan, xúc phạm…)
+addColumn('reviews', 'helper_note', 'TEXT'); // giải trình của CTV
+db.exec(`
+CREATE TABLE IF NOT EXISTS helper_incidents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  helper_id INTEGER NOT NULL REFERENCES users(id),
+  booking_id INTEGER REFERENCES bookings(id),
+  kind TEXT NOT NULL CHECK (kind IN ('late_release','no_show','complaint','violation')),
+  note TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_incidents_helper ON helper_incidents(helper_id);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`);
+
 type Row = Record<string, any>;
 
 export function all<T = Row>(sql: string, ...params: any[]): T[] {

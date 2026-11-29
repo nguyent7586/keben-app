@@ -3,7 +3,7 @@ import { HttpError, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
 import { cancelFee } from '../pricing.ts';
 import { createBooking, onCancelled } from '../bookings.ts';
-import { ledger } from '../loyalty.ts';
+import { ledger, notify } from '../loyalty.ts';
 import { addEvent, bookingSummary, bookingView, helperCard, parseJson } from '../views.ts';
 
 export const customerRouter = Router();
@@ -119,11 +119,33 @@ customerRouter.post('/bookings/:id/review', customer, (req, res) => {
   if (!(rating >= 1 && rating <= 5)) throw new HttpError(400, 'Vui lòng chọn số sao từ 1 đến 5');
   const tags = Array.isArray(req.body?.tags) ? req.body.tags.slice(0, 6).map((t: unknown) => String(t).slice(0, 40)) : [];
   const tip = Math.max(0, Math.min(500000, Math.round(Number(req.body?.tip) || 0)));
+  // Chỉ đánh giá trong 7 ngày sau khi hoàn thành (chính sách đánh giá CTV).
+  const doneAt = get<{ t: string }>("SELECT MAX(created_at) t FROM booking_events WHERE booking_id = ? AND status = 'completed'", id)?.t;
+  if (doneAt && Date.now() - Date.parse(doneAt.replace(' ', 'T') + 'Z') > 7 * 86400000) {
+    throw new HttpError(400, 'Đã quá 7 ngày kể từ khi hoàn thành, không thể đánh giá đơn này');
+  }
+  const src = req.body?.checks ?? {};
+  const checks = Object.fromEntries(
+    ['onTime', 'polite', 'careful', 'informed'].filter((k) => typeof src[k] === 'boolean').map((k) => [k, src[k]]),
+  );
+  const extraMoney = req.body?.extraMoney === true;
+  const lowReason = rating <= 3 && ['helper', 'hospital', 'other'].includes(req.body?.lowReason) ? req.body.lowReason : null;
   tx(() => {
     run(
-      'INSERT INTO reviews (booking_id, customer_id, helper_id, rating, tags, comment, tip) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO reviews (booking_id, customer_id, helper_id, rating, tags, comment, tip, checks, extra_money, low_reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       id, req.user!.id, view.helper!.id, rating, JSON.stringify(tags), String(req.body?.comment ?? '').slice(0, 500), tip,
+      JSON.stringify(checks), extraMoney ? 1 : 0, lowReason,
     );
+    if (extraMoney) {
+      // Câu an toàn: chuyển ngay thành khiếu nại để CSKH xác minh (SOP-07), không tính vào điểm sao.
+      run(
+        'INSERT INTO complaints (booking_id, user_id, category, content) VALUES (?, ?, ?, ?)',
+        id, req.user!.id, 'doi_tien_ngoai', `Khách báo có người đòi thêm tiền ngoài phiếu tính tiền (đơn ${view.code}).`,
+      );
+      for (const a of all<{ id: number }>("SELECT id FROM users WHERE role = 'admin' AND deleted_at IS NULL")) {
+        notify(a.id, `Cảnh báo đơn ${view.code}`, 'Khách báo có người đòi thêm tiền ngoài phiếu. Vui lòng xác minh trong 24 giờ.', id);
+      }
+    }
     run('UPDATE helper_profiles SET rating_sum = rating_sum + ?, rating_count = rating_count + 1 WHERE user_id = ?', rating, view.helper!.id);
     if (req.body?.favorite) run('INSERT OR IGNORE INTO favorites (customer_id, helper_id) VALUES (?, ?)', req.user!.id, view.helper!.id);
     if (tip > 0) ledger(req.user!.id, 'tip', -tip, 0, `Tip cho ${view.helper!.name} · đơn ${view.code}`, id);
@@ -172,7 +194,7 @@ customerRouter.get('/helpers/:id', anyUser, (req, res) => {
   const card = helperCard(Number(req.params.id));
   if (!card) throw new HttpError(404, 'Không tìm thấy người hỗ trợ');
   const reviews = all(
-    `SELECT r.rating, r.tags, r.comment, r.admin_reply, r.created_at FROM reviews r WHERE r.helper_id = ? ORDER BY r.created_at DESC LIMIT 20`,
+    `SELECT r.rating, r.tags, r.comment, r.admin_reply, r.created_at FROM reviews r WHERE r.helper_id = ? AND r.excluded = 0 ORDER BY r.created_at DESC LIMIT 20`,
     card.id,
   ).map((r) => ({ ...r, tags: parseJson(r.tags, []) }));
   res.json({ ...card, reviews });

@@ -10,12 +10,13 @@ import { customerRouter } from './routes/customer.ts';
 import { helperRouter } from './routes/helper.ts';
 import { adminRouter } from './routes/admin.ts';
 import { get } from './db.ts';
-import { seed, seedExtras } from './seed.ts';
+import { seed, seedDemoStanding, seedExtras } from './seed.ts';
 import { extrasRouter } from './routes/extras.ts';
 import { generateFromSchedules } from './bookings.ts';
 
 if (!get('SELECT id FROM services LIMIT 1')) seed();
 seedExtras();
+if (process.env.DB_PATH !== ':memory:') seedDemoStanding(); // lịch sử mẫu cho xem hạng CTV (không chạy khi kiểm thử)
 
 export const app = express();
 app.disable('x-powered-by');

@@ -63,6 +63,8 @@ export type HelperCard = {
   verifiedHealth: boolean;
   trainedModules: string[];
   languages: string[];
+  /** Huy hiệu hạng công khai (Kim cương, Vàng, Mới); hạng khác không hiển thị cho khách. */
+  tier?: { code: string; label: string } | null;
 };
 
 export type BookingSummary = {
