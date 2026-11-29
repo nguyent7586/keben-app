@@ -4,6 +4,10 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 02_SanPham/02_BangGiaGoiCotLoi | v0.2 | Claude | Thêm 5 sản phẩm bổ sung (tiếng Anh/Hoa/Khmer, lấy thuốc hộ, tái khám rút gọn 169.000đ, phụ mẹ đưa con đi khám, trông bệnh tại nhà ở GĐ3); 4 gói cốt lõi và giá giữ nguyên; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | 01_ChienLuoc/01_PhanTichDoiThuCare247 | v0.2 | Claude | Theo quyết định trưởng dự án: đối thủ chỉ để tham khảo bổ sung sản phẩm, giữ nguyên nền tảng chiến lược; bỏ đề xuất thử hạ giá trông bệnh; v0.1 chuyển vào _versions/ |
+| 2026-11-29 | CLAUDE.md, SOP, định hướng vận hành | — | Claude | Cập nhật liên kết sang bảng giá v0.2 |
+| 2026-11-29 | 01_ChienLuoc/01_PhanTichDoiThuCare247 | v0.1 | Claude | Phân tích đối thủ Care247 từ website: 13 điểm yếu và cơ hội; đề xuất gói đi khám rút gọn 169.000đ, thử giá trông bệnh 450.000–525.000đ, thêm tiếng Hoa/Khmer, nhóm khách mẹ đưa con đi khám; định vị "đã xác minh, biết trước giá, không làm thay y tá"; tránh đối đầu kênh Medpro |
 | 2026-11-29 | 04_VanHanh/04_SOP01 … 04_SOP08 | v0.1 | Claude | 8 quy trình chuẩn trước thí điểm: tiếp nhận và sàng lọc an toàn, ghép CTV, đi khám cùng, trông người bệnh, nhập/xuất viện, sự cố khẩn cấp, CSKH và hoàn tiền, thu tiền và đối soát; kèm biểu mẫu, việc không được làm |
 | 2026-11-29 | 04_VanHanh/04_DinhHuongVanHanh | v0.1 | Claude | Định hướng vận hành chuyên nghiệp: 7 nguyên tắc, bộ máy theo bậc chi phí, vòng đời đơn 11 bước có SLA, điều phối, chỉ số chất lượng, phân cấp và kịch bản sự cố, CSKH, quản lý CTV, kiểm soát tài chính, quan hệ bệnh viện, nhịp họp, 12 SOP cần viết, nhân bản, rủi ro, lộ trình 90 ngày |
 | 2026-11-29 | CLAUDE.md | v1.10 | Claude | Thêm liên kết định hướng vận hành (mục 5.5) |

@@ -2,7 +2,7 @@
 
 > **Phiên bản:** v0.1 (bản nháp, chưa duyệt) · **Ngày:** 2026-11-29 · **Mục:** 04_VanHanh
 > **Chủ quy trình:** Nhà sáng lập phụ trách vận hành · **Người thực hiện:** CTV (tập sự trở lên)
-> **Liên quan:** [Bảng giá](../02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md) Gói 1 · SOP-02, SOP-06, SOP-08 · Đào tạo M1–M4, M6
+> **Liên quan:** [Bảng giá](../02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md) Gói 1 · SOP-02, SOP-06, SOP-08 · Đào tạo M1–M4, M6
 
 ---
 

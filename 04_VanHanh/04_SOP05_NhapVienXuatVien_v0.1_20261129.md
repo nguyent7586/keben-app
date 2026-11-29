@@ -2,7 +2,7 @@
 
 > **Phiên bản:** v0.1 (bản nháp, chưa duyệt) · **Ngày:** 2026-11-29 · **Mục:** 04_VanHanh
 > **Chủ quy trình:** Nhà sáng lập phụ trách vận hành · **Người thực hiện:** CTV (tập sự có người kèm ở đơn đầu)
-> **Liên quan:** [Bảng giá](../02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md) Gói 4 · SOP-03 (đồ mang theo, hồ sơ bệnh viện), SOP-04, SOP-08
+> **Liên quan:** [Bảng giá](../02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md) Gói 4 · SOP-03 (đồ mang theo, hồ sơ bệnh viện), SOP-04, SOP-08
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Phiên bản:** v0.1 (bản nháp, chưa duyệt) · **Ngày:** 2026-11-29 · **Mục:** 04_VanHanh
 > **Chủ quy trình:** Nhà sáng lập phụ trách vận hành · **Người thực hiện:** Điều phối (bậc A: nhà sáng lập trực điều phối)
-> **Liên quan:** [Định hướng vận hành](04_DinhHuongVanHanh_v0.1_20261129.md) mục 3 · [Bảng giá gói cốt lõi](../02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md) · SOP-02, SOP-07
+> **Liên quan:** [Định hướng vận hành](04_DinhHuongVanHanh_v0.1_20261129.md) mục 3 · [Bảng giá gói cốt lõi](../02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md) · SOP-02, SOP-07
 
 ---
 

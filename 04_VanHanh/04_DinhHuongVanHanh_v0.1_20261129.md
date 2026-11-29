@@ -1,7 +1,7 @@
 # Định hướng vận hành chuyên nghiệp và bền vững
 
 > **Phiên bản:** v0.1 (bản nháp, chưa duyệt) · **Ngày:** 2026-11-29 · **Mục:** 04_VanHanh
-> **Liên quan:** [CLAUDE.md](../CLAUDE.md) mục 1.4, 5, 6 · [Bảng giá gói cốt lõi](../02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md) · [Mô hình hoà vốn](../07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md)
+> **Liên quan:** [CLAUDE.md](../CLAUDE.md) mục 1.4, 5, 6 · [Bảng giá gói cốt lõi](../02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md) · [Mô hình hoà vốn](../07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md)
 >
 > Các chỉ tiêu, thời gian xử lý (SLA) trong tài liệu là **mục tiêu đề xuất**. Chỉnh lại theo số liệu thực sau 2–3 tháng thí điểm.
 

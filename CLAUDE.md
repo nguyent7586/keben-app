@@ -49,7 +49,7 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 
 > Danh mục chi tiết 20 dịch vụ, 18 gói trả trước tháng/quý/năm, mô tả công việc và giá đề xuất: [02_SanPham/02_DanhMucDichVu_v0.2_20261129.md](02_SanPham/02_DanhMucDichVu_v0.2_20261129.md)
 >
-> Bảng giá 4 gói cốt lõi, dịch vụ cộng thêm, phụ phí theo mức bệnh viện, lời mô tả dễ hiểu cho khách: [02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md](02_SanPham/02_BangGiaGoiCotLoi_v0.1_20261129.md)
+> Bảng giá 4 gói cốt lõi, dịch vụ cộng thêm, phụ phí theo mức bệnh viện, lời mô tả dễ hiểu cho khách: [02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md](02_SanPham/02_BangGiaGoiCotLoi_v0.2_20261129.md)
 
 **A. Trước điều trị**
 - A1. Đặt lịch khám online, tư vấn chọn khoa/bệnh viện phù hợp (thông tin hành chính, không tư vấn y khoa).
