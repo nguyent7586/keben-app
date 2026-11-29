@@ -10,7 +10,7 @@
 |---|---|
 | Địa chỉ | **https://keben-demo.onrender.com** |
 | Nền tảng | Render, gói Free, máy chủ Singapore, tự triển khai lại khi đẩy mã lên nhánh `main` của `github.com/nguyent7586/keben-app` |
-| Đăng nhập trang | Tên `demo` + mật khẩu `SITE_PASSWORD` (do trưởng dự án giữ, đổi trong Render → keben-demo → Environment) |
+| Đăng nhập trang | Trang nhập mật khẩu riêng: chỉ cần nhập mật khẩu `SITE_PASSWORD` (do trưởng dự án giữ, đổi trong Render → keben-demo → Environment). Chạy được cả khi mở link trong Zalo, Facebook. Nhập sai 10 lần bị khóa 10 phút |
 | Kiểm tra 2026-11-29 | `/api/health` → `{"ok":true}`; chưa nhập mật khẩu → trang 401, API 401 |
 
 > Lưu ý: lần tạo đầu tiên ô `SITE_PASSWORD` để trống nên Render bỏ qua biến này và trang mở công khai vài phút; đã bổ sung trong mục Environment. Khi tạo lại dịch vụ, luôn kiểm tra trang hỏi mật khẩu trước khi chia sẻ link.
@@ -21,7 +21,7 @@ Một địa chỉ web (ví dụ `https://keben-demo.onrender.com`) để **nhó
 | Đặc điểm | Chi tiết |
 |---|---|
 | Kiến trúc | **Một máy chủ** phục vụ cả giao diện web và API (`/api`) — đóng gói bằng Docker (`03_KyThuat/src/Dockerfile`) |
-| Bảo vệ | **Mật khẩu truy cập toàn trang** (`SITE_PASSWORD`): người xem phải nhập tên `demo` + mật khẩu; API chỉ trả lời trình duyệt đã nhập đúng |
+| Bảo vệ | **Mật khẩu truy cập toàn trang** (`SITE_PASSWORD`): trang nhập mật khẩu riêng (không dùng hộp hỏi mật khẩu của trình duyệt vì Zalo/Facebook không hỗ trợ); API chỉ trả lời trình duyệt đã nhập đúng |
 | Đăng nhập trong app | Chế độ demo (`DEMO_MODE=true`) hiện mã OTP ngay trên màn hình vì **chưa có nhà cung cấp SMS** |
 | Cảnh báo | Dải "Bản demo thử nghiệm · Không nhập thông tin sức khỏe, số điện thoại thật" trên mọi màn hình |
 | Tìm kiếm Google | Chặn lập chỉ mục (`X-Robots-Tag: noindex`) |

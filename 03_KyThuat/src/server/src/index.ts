@@ -23,28 +23,78 @@ app.set('trust proxy', 1); // chạy sau proxy HTTPS của nền tảng (lấy �
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
 /**
- * Mật khẩu truy cập toàn trang (SITE_PASSWORD) cho bản demo: trình duyệt hỏi tên đăng nhập/mật khẩu
- * trước khi mở app, để chỉ nhóm dự án và người được chia sẻ mới vào được.
+ * Mật khẩu truy cập toàn trang (SITE_PASSWORD) cho bản demo.
+ * Hiển thị một trang nhập mật khẩu riêng (chạy được cả trong trình duyệt của Zalo, Facebook, app Claude —
+ * những nơi không hiện hộp hỏi mật khẩu kiểu Basic Auth). Nhập đúng → cấp cookie 30 ngày.
  */
 const SITE_USER = process.env.SITE_USER ?? 'demo';
 const SITE_PASSWORD = process.env.SITE_PASSWORD;
 if (SITE_PASSWORD) {
-  const expected = Buffer.from(`${SITE_USER}:${SITE_PASSWORD}`);
   const pass = createHash('sha256').update(`site:${SITE_USER}:${SITE_PASSWORD}`).digest('hex');
   const hasPass = (cookie = '') => cookie.split(';').some((c) => c.trim() === `site_pass=${pass}`);
+  const matches = (given: string) => {
+    const a = createHash('sha256').update(given).digest();
+    const b = createHash('sha256').update(SITE_PASSWORD).digest();
+    return timingSafeEqual(a, b);
+  };
+  const grant = (req: Request, res: Response) =>
+    res.setHeader('Set-Cookie', `site_pass=${pass}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${req.secure ? '; Secure' : ''}`);
+
+  // Giới hạn thử mật khẩu: 10 lần / 10 phút / IP.
+  const tries = new Map<string, number[]>();
+  const tooMany = (ip: string) => {
+    const now = Date.now();
+    const list = (tries.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
+    list.push(now);
+    tries.set(ip, list);
+    return list.length > 10;
+  };
+
+  app.post('/__demo-unlock', express.urlencoded({ extended: false, limit: '2kb' }), (req, res) => {
+    const next = typeof req.body?.next === 'string' && req.body.next.startsWith('/') && !req.body.next.startsWith('//') ? req.body.next : '/';
+    if (tooMany(req.ip ?? 'x')) return res.status(429).type('html').send(unlockPage('Bạn nhập sai quá nhiều lần. Vui lòng thử lại sau 10 phút.', next));
+    if (!matches(String(req.body?.password ?? ''))) return res.status(401).type('html').send(unlockPage('Mật khẩu chưa đúng, vui lòng thử lại.', next));
+    grant(req, res);
+    res.redirect(303, next);
+  });
+
   app.use((req, res, next) => {
     if (hasPass(req.headers.cookie)) return next();
-    // API dùng token riêng (Bearer) nên không hỏi mật khẩu kiểu trình duyệt; chỉ cần cookie đã cấp khi mở trang.
-    if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Vui lòng tải lại trang và nhập mật khẩu bản demo' });
+    // Vẫn hỗ trợ Basic Auth (dùng cho công cụ dòng lệnh, kiểm thử tự động).
     const header = req.headers.authorization ?? '';
-    const given = header.startsWith('Basic ') ? Buffer.from(header.slice(6), 'base64') : Buffer.alloc(0);
-    if (given.length === expected.length && timingSafeEqual(given, expected)) {
-      res.setHeader('Set-Cookie', `site_pass=${pass}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${req.secure ? '; Secure' : ''}`);
-      return next();
+    if (header.startsWith('Basic ')) {
+      const [user, ...rest] = Buffer.from(header.slice(6), 'base64').toString().split(':');
+      if (user === SITE_USER && matches(rest.join(':'))) {
+        grant(req, res);
+        return next();
+      }
     }
-    res.setHeader('WWW-Authenticate', 'Basic realm="Ban demo - vui long nhap mat khau", charset="UTF-8"');
-    res.status(401).send('Cần mật khẩu để xem bản demo.');
+    if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Vui lòng tải lại trang và nhập mật khẩu bản demo' });
+    res.status(401).type('html').send(unlockPage('', req.originalUrl));
   });
+}
+
+/** Trang nhập mật khẩu bản demo (HTML tĩnh, theo màu thương hiệu). */
+function unlockPage(error: string, next: string) {
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Kề Bên · Bản demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#134E4A,#0F766E);display:flex;align-items:center;justify-content:center;padding:16px;color:#1C2B33}
+.card{background:#fff;border-radius:22px;padding:28px 22px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.logo{width:64px;height:64px;border-radius:50%;border:4px solid #EE7F55;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:30px;color:#0F766E}
+h1{text-align:center;margin:0 0 4px;font-size:24px}p{text-align:center;color:#64748B;margin:0 0 20px;font-size:15px;line-height:1.5}
+label{font-weight:600;font-size:14px}input{width:100%;margin-top:6px;padding:13px 14px;font-size:17px;border:1.5px solid #E2E8EC;border-radius:13px;outline:none}input:focus{border-color:#0F766E}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:#0F766E;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.err{background:#FDEDED;color:#DC4C4C;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.note{font-size:12.5px;color:#94A3B8;margin:16px 0 0}
+</style></head><body><form class="card" method="post" action="/__demo-unlock">
+<div class="logo">&#9829;</div><h1>Kề Bên</h1><p>Bản demo nội bộ. Vui lòng nhập mật khẩu được chia sẻ để xem.</p>
+${error ? `<div class="err">${esc(error)}</div>` : ''}
+<label for="pw">Mật khẩu bản demo</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+<input type="hidden" name="next" value="${esc(next)}"><button type="submit">Vào xem</button>
+<p class="note">Bản thử nghiệm · Không nhập thông tin sức khỏe, số điện thoại thật</p>
+</form></body></html>`;
 }
 app.use(
   cors({
