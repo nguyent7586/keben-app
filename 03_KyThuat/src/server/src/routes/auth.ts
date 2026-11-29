@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { HttpError, IS_PROD, issueToken, newOtp, requireAuth } from '../auth.ts';
+import { DEMO_MODE, HttpError, IS_PROD, issueToken, newOtp, requireAuth } from '../auth.ts';
 import { all, audit, get, run, tx } from '../db.ts';
 import { POLICY_VERSION } from './catalog.ts';
 
@@ -27,7 +27,7 @@ authRouter.post('/auth/otp', (req, res) => {
     Date.now() + OTP_TTL_MS,
   );
   // TODO(prod): gửi SMS/Zalo ZNS qua nhà cung cấp. Môi trường dev trả mã để thử nghiệm.
-  res.json({ ok: true, ...(IS_PROD ? {} : { devCode: code }) });
+  res.json({ ok: true, ...(IS_PROD && !DEMO_MODE ? {} : { devCode: code }) });
 });
 
 authRouter.post('/auth/verify', (req, res) => {

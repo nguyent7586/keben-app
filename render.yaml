@@ -1,0 +1,22 @@
+# Cấu hình triển khai trên Render (render.com) — bản DEMO.
+# Hướng dẫn: 03_KyThuat/03_HuongDanTrienKhai_v0.1_20261129.md
+services:
+  - type: web
+    name: keben-demo
+    runtime: docker
+    plan: free            # Miễn phí: tự ngủ sau 15 phút không dùng; dữ liệu reset khi khởi động lại
+    region: singapore     # Gần Việt Nam nhất
+    dockerfilePath: ./03_KyThuat/src/Dockerfile
+    dockerContext: ./03_KyThuat/src
+    healthCheckPath: /api/health
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true   # Render tự tạo khóa bí mật ngẫu nhiên
+      - key: DEMO_MODE
+        value: "true"         # Hiện mã OTP trên màn hình (chưa có SMS)
+      - key: SITE_USER
+        value: demo
+      - key: SITE_PASSWORD
+        sync: false           # Bạn tự nhập mật khẩu khi tạo dịch vụ
+      - key: HOTLINE
+        value: "1900 0000"

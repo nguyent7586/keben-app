@@ -10,6 +10,8 @@ import {
   BeVietnamPro_800ExtraBold,
 } from '@expo-google-fonts/be-vietnam-pro';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Platform, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { C, FONT, Loading } from '@/components/ui';
 
@@ -29,8 +31,20 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <StatusBar style="dark" />
+      <DemoRibbon />
       <Gate />
     </AuthProvider>
+  );
+}
+
+/** Dải cảnh báo trên cùng khi máy chủ chạy ở chế độ demo. */
+function DemoRibbon() {
+  const { config } = useAuth();
+  if (!config?.demo) return null;
+  return (
+    <View style={{ backgroundColor: C.warn, paddingVertical: 4, paddingHorizontal: 12, paddingTop: Platform.OS === 'web' ? 4 : 36 }}>
+      <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', textAlign: 'center' }}>Bản demo thử nghiệm · Không nhập thông tin sức khỏe, số điện thoại thật</Text>
+    </View>
   );
 }
 

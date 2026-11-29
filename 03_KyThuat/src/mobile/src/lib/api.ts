@@ -5,8 +5,16 @@ import * as SecureStore from 'expo-secure-store';
  * Địa chỉ API. Đặt EXPO_PUBLIC_API_URL khi chạy trên điện thoại thật
  * (ví dụ http://192.168.1.10:4000/api). Mặc định: localhost (web/iOS simulator), 10.0.2.2 (Android emulator).
  */
-export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL ?? (Platform.OS === 'android' ? 'http://10.0.2.2:4000/api' : 'http://localhost:4000/api');
+function defaultApiUrl() {
+  if (Platform.OS === 'web') {
+    // Bản web chạy online: API nằm cùng tên miền. Khi phát triển (Expo ở cổng 8081): API ở cổng 4000.
+    const loc = (globalThis as any).location;
+    if (loc && loc.port !== '8081') return `${loc.origin}/api`;
+    return 'http://localhost:4000/api';
+  }
+  return Platform.OS === 'android' ? 'http://10.0.2.2:4000/api' : 'http://localhost:4000/api';
+}
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || defaultApiUrl();
 
 const TOKEN_KEY = 'keben_token';
 

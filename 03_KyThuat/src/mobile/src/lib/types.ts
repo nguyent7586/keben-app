@@ -10,6 +10,7 @@ export type Me = {
 
 export type AppConfig = {
   appName: string;
+  demo?: boolean;
   hotline: string;
   policyVersion: string;
   minLeadMinutes: number;

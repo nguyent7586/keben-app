@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { all } from '../db.ts';
-import { requireAuth } from '../auth.ts';
+import { DEMO_MODE, requireAuth } from '../auth.ts';
 import { quote, MIN_LEAD_MINUTES, NIGHT_SURCHARGE, PLATFORM_FEE_RATE, URGENT_SURCHARGE, WEEKEND_SURCHARGE } from '../pricing.ts';
 import { parseJson } from '../views.ts';
 
@@ -12,6 +12,7 @@ export const catalogRouter = Router();
 catalogRouter.get('/config', (_req, res) => {
   res.json({
     appName: process.env.APP_NAME ?? 'Kề Bên',
+    demo: DEMO_MODE,
     hotline: HOTLINE,
     policyVersion: POLICY_VERSION,
     minLeadMinutes: MIN_LEAD_MINUTES,

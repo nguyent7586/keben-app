@@ -3,6 +3,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { get } from './db.ts';
 
 export const IS_PROD = process.env.NODE_ENV === 'production';
+/** Bản demo trực tuyến: hiện mã OTP trên màn hình (chưa có nhà cung cấp SMS). Không dùng cho vận hành thật. */
+export const DEMO_MODE = process.env.DEMO_MODE === 'true';
 const SECRET = process.env.AUTH_SECRET ?? (IS_PROD ? '' : 'dev-only-secret-change-me');
 if (!SECRET) throw new Error('AUTH_SECRET is required in production');
 
