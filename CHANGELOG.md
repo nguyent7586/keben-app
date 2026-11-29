@@ -4,6 +4,7 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | Triển khai Render | v0.2.2 | Claude | Bản demo chạy tại https://keben-demo.onrender.com, có mật khẩu truy cập toàn trang; ghi vào hướng dẫn triển khai |
 | 2026-11-29 | README.md | v1.0 | Claude | Viết lại README: mô tả dịch vụ phi y tế, cấu trúc kho, tài liệu chính, cách chạy và triển khai |
 | 2026-11-29 | 03_KyThuat/src (triển khai) | v0.2.2 | Claude | Sẵn sàng đưa lên mạng: máy chủ phục vụ web + API, chế độ demo, mật khẩu truy cập toàn trang, chặn Google lập chỉ mục, Dockerfile, render.yaml |
 | 2026-11-29 | 03_KyThuat/03_HuongDanTrienKhai | v0.1 | Claude | Hướng dẫn triển khai bản demo lên Render và việc cần làm trước khi vận hành thật |

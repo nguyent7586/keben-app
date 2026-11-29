@@ -5,6 +5,16 @@
 
 ---
 
+## 0. Bản demo đang chạy
+| Mục | Thông tin |
+|---|---|
+| Địa chỉ | **https://keben-demo.onrender.com** |
+| Nền tảng | Render, gói Free, máy chủ Singapore, tự triển khai lại khi đẩy mã lên nhánh `main` của `github.com/nguyent7586/keben-app` |
+| Đăng nhập trang | Tên `demo` + mật khẩu `SITE_PASSWORD` (do trưởng dự án giữ, đổi trong Render → keben-demo → Environment) |
+| Kiểm tra 2026-11-29 | `/api/health` → `{"ok":true}`; chưa nhập mật khẩu → trang 401, API 401 |
+
+> Lưu ý: lần tạo đầu tiên ô `SITE_PASSWORD` để trống nên Render bỏ qua biến này và trang mở công khai vài phút; đã bổ sung trong mục Environment. Khi tạo lại dịch vụ, luôn kiểm tra trang hỏi mật khẩu trước khi chia sẻ link.
+
 ## 1. Bản demo trực tuyến là gì
 Một địa chỉ web (ví dụ `https://keben-demo.onrender.com`) để **nhóm dự án, nhà đầu tư, đối tác** mở app trên điện thoại hoặc máy tính mà không cần cài đặt.
 
