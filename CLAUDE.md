@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.9 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.10 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -172,6 +172,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 - Thưởng theo tuần/tháng, bảo hiểm tai nạn cho CTV, quỹ hỗ trợ khi rủi ro.
 
 ### 5.5 Giám sát chất lượng
+
+> Định hướng vận hành đầy đủ (vòng đời đơn, SLA, điều phối, sự cố, kiểm soát tài chính, danh mục SOP): [04_VanHanh/04_DinhHuongVanHanh_v0.1_20261129.md](04_VanHanh/04_DinhHuongVanHanh_v0.1_20261129.md)
 - Check-in GPS + ảnh tại viện, nhật ký cập nhật mỗi 1–2 giờ trong ca dài.
 - Đánh giá sau mỗi đơn; gọi kiểm tra ngẫu nhiên 10% đơn.
 - Chế tài: cảnh cáo → tạm khoá → chấm dứt hợp tác; vi phạm đạo đức nghiêm trọng (trộm cắp, bạo hành, làm cò) → chấm dứt ngay và chuyển cơ quan chức năng nếu cần.

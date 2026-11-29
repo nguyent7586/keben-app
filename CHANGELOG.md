@@ -4,6 +4,9 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 04_VanHanh/04_SOP01 … 04_SOP08 | v0.1 | Claude | 8 quy trình chuẩn trước thí điểm: tiếp nhận và sàng lọc an toàn, ghép CTV, đi khám cùng, trông người bệnh, nhập/xuất viện, sự cố khẩn cấp, CSKH và hoàn tiền, thu tiền và đối soát; kèm biểu mẫu, việc không được làm |
+| 2026-11-29 | 04_VanHanh/04_DinhHuongVanHanh | v0.1 | Claude | Định hướng vận hành chuyên nghiệp: 7 nguyên tắc, bộ máy theo bậc chi phí, vòng đời đơn 11 bước có SLA, điều phối, chỉ số chất lượng, phân cấp và kịch bản sự cố, CSKH, quản lý CTV, kiểm soát tài chính, quan hệ bệnh viện, nhịp họp, 12 SOP cần viết, nhân bản, rủi ro, lộ trình 90 ngày |
+| 2026-11-29 | CLAUDE.md | v1.10 | Claude | Thêm liên kết định hướng vận hành (mục 5.5) |
 | 2026-11-29 | 11_XuatFile | — | Claude | Xuất PDF 7 tài liệu hiện hành (02 định hướng website, danh mục dịch vụ v0.2, bảng giá gói cốt lõi; 03 kiến trúc, hướng dẫn triển khai; 06 nhận diện thương hiệu; 07 mô hình hoà vốn) để lưu trữ, đọc lại |
 | 2026-11-29 | 02_SanPham/02_BangGiaGoiCotLoi | v0.1 | Claude | 4 gói cốt lõi dễ làm, chi phí thấp; công thức giá; dịch vụ cộng thêm; phụ phí theo 3 mức bệnh viện và phiếu khảo sát xếp mức; mô tả cho khách bằng lời dễ hiểu, lời đọc mẫu qua điện thoại |
 | 2026-11-29 | CLAUDE.md | v1.9 | Claude | Mục 2.2 trỏ sang bảng giá gói cốt lõi |
