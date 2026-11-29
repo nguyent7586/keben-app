@@ -4,6 +4,8 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 07_TaiChinh/07_MoHinhHoaVonTinhGon | v0.1 | Claude | Mô hình tài chính tinh gọn: đầu tư ban đầu ≈ 55 triệu (tổng chuẩn bị 127 triệu), hoà vốn bậc đầu ≈ 193 đơn/tháng, hoàn vốn tháng 13 (kịch bản cơ sở, giả định); kèm công cụ tính |
+| 2026-11-29 | CLAUDE.md | v1.6 | Claude | Mục 6 trỏ sang mô hình hoà vốn tinh gọn |
 | 2026-11-29 | 03_KyThuat/src/server (mật khẩu demo) | v0.2.3 | Claude | Sửa lỗi không vào được bản demo: thay hộp hỏi mật khẩu của trình duyệt (không hiện trong Zalo, Facebook, app Claude) bằng trang nhập mật khẩu riêng, giới hạn 10 lần thử/10 phút |
 | 2026-11-29 | Triển khai Render | v0.2.2 | Claude | Bản demo chạy tại https://keben-demo.onrender.com, có mật khẩu truy cập toàn trang; ghi vào hướng dẫn triển khai |
 | 2026-11-29 | README.md | v1.0 | Claude | Viết lại README: mô tả dịch vụ phi y tế, cấu trúc kho, tài liệu chính, cách chạy và triển khai |

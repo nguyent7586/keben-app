@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.5 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.6 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -177,6 +177,8 @@ Một app giúp **người bệnh, người nhà, hoặc người đặt hộ** 
 ## 6. Bài toán tài chính (phát triển bền vững)
 
 > ⚠️ Tất cả con số dưới đây là **giả định ban đầu để lập mô hình**, phải kiểm chứng lại bằng dữ liệu thực ở Giai đoạn 0–1. File tính chi tiết lưu tại `07_TaiChinh/`.
+>
+> Mô hình tinh gọn (chi phí ban đầu thấp nhất, hoàn vốn nhanh nhất, đã tính thuế GTGT trên hoa hồng): [07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md](07_TaiChinh/07_MoHinhHoaVonTinhGon_v0.1_20261129.md)
 
 ### 6.1 Nguồn thu
 1. **Phí nền tảng trên mỗi đơn** (hoa hồng 20–25% giá trị đơn) — nguồn thu chính.
