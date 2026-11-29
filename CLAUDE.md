@@ -2,7 +2,7 @@
 
 > File này giúp Claude (và thành viên mới) hiểu nhanh dự án. Cập nhật mỗi khi có thay đổi lớn về định hướng, quy trình hoặc tài chính, và ghi lại trong [CHANGELOG.md](CHANGELOG.md).
 >
-> **Phiên bản:** v1.2 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
+> **Phiên bản:** v1.3 · **Ngày:** 2026-11-29 · **Trạng thái:** Giai đoạn ý tưởng / lập kế hoạch
 > **Tên dự án:** chưa chốt, dùng tạm "Dự án" (xem mục 7)
 
 ---
@@ -272,6 +272,7 @@ Tiêu chí: dễ đọc với người Việt lớn tuổi, có nghĩa ấm áp/
 ├── 08_PhapLy/                  ← Giấy phép, hợp đồng mẫu, điều khoản, chính sách dữ liệu
 ├── 09_DoiTac/                  ← Thông tin bệnh viện, đối tác B2B, nhà trọ, hãng xe
 ├── 10_BienBanHop/              ← Biên bản họp theo ngày
+├── 11_XuatFile/                ← File xuất (PDF, Word…) — CHỈ lưu khi có yêu cầu xuất file (mục 8.5)
 └── 99_LuuTru/                  ← Tài liệu cũ, đã thay thế (không xoá, chỉ chuyển vào đây)
 ```
 Mỗi thư mục có `README.md` mô tả nội dung và danh sách tài liệu hiện hành.
@@ -296,6 +297,14 @@ Ví dụ: `07_MoHinhTaiChinh_v1.2_20261215.xlsx`, `05_GiaoTrinhDaoTao_M3_v2.0_20
 - File Word/Excel/thiết kế: lưu trên Google Drive/OneDrive (có lịch sử phiên bản) và vẫn tuân thủ quy ước đặt tên trên.
 - Phân quyền: thông tin cá nhân khách hàng/CTV **không** lưu trong thư mục tài liệu này.
 
+### 8.5 Lưu trữ file xuất (`11_XuatFile/`)
+- **Chỉ lưu vào `11_XuatFile/` khi người dùng yêu cầu xuất file** (PDF, Word, Excel, PowerPoint…). Không tự xuất, không để file xuất trong thư mục mục 00–10.
+- Thư mục con trùng mã mục của file gốc: `11_XuatFile/<MãMục>/`.
+- Tên file xuất **giống hệt tên file gốc**, chỉ đổi đuôi (ví dụ `01_LoTrinhKhoiNghiep_v1.0_20261129.pdf`).
+- Không sửa trực tiếp file xuất; sửa file gốc, nâng phiên bản rồi xuất lại. Giữ bản xuất của các phiên bản cũ.
+- Mỗi lần xuất ghi 1 dòng vào **Nhật ký xuất file** trong [11_XuatFile/README.md](11_XuatFile/README.md).
+- Công cụ xuất PDF từ Markdown: `python 11_XuatFile/_CongCu/xuat_pdf.py <file.md>`.
+
 ---
 
 ## 9. Hướng dẫn cho Claude khi làm việc trong dự án
@@ -303,6 +312,7 @@ Ví dụ: `07_MoHinhTaiChinh_v1.2_20261215.xlsx`, `05_GiaoTrinhDaoTao_M3_v2.0_20
 - Trả lời và viết tài liệu bằng **tiếng Việt** (trừ khi được yêu cầu khác); thuật ngữ kỹ thuật có thể giữ tiếng Anh kèm giải thích.
 - Luôn tôn trọng **ranh giới mục 1.4**: không đề xuất tính năng/dịch vụ mang tính y khoa chuyên môn hay "cò bệnh viện".
 - Khi tạo/sửa tài liệu: đặt đúng thư mục (mục 8.1), đúng quy ước tên (8.2), nâng phiên bản (8.3) và ghi `CHANGELOG.md`.
+- Khi người dùng yêu cầu **xuất file**: lưu vào `11_XuatFile/<MãMục>/` theo mục 8.5 và ghi nhật ký xuất file. Ngoài yêu cầu xuất file thì không tạo file trong `11_XuatFile/`.
 - Con số tài chính mới phải ghi rõ là **giả định** hay **số liệu thực** và nguồn.
 - Khi có quyết định quan trọng của nhóm (chốt tên, chốt giá, chốt bệnh viện thí điểm, chọn công nghệ), cập nhật lại file CLAUDE.md này và tăng phiên bản ở đầu file.
 

@@ -4,6 +4,8 @@ Ghi mới nhất lên trên. Mỗi lần nâng phiên bản tài liệu thêm 1 
 
 | Ngày | File / Mục | Phiên bản | Người sửa | Nội dung thay đổi |
 |---|---|---|---|---|
+| 2026-11-29 | 11_XuatFile | v1.0 | Claude | Tạo kho lưu file xuất (cấu trúc theo mã mục, nhật ký xuất file, công cụ xuat_pdf.py); chuyển PDF lộ trình khởi nghiệp vào đây |
+| 2026-11-29 | CLAUDE.md | v1.3 | Claude | Thêm mục 8.5 quy tắc lưu trữ file xuất và hướng dẫn cho Claude |
 | 2026-11-29 | 02_SanPham/02_DinhHuongWebsite | v1.0 | Claude | Định hướng website: phân tích bTaskee for Business, sitemap, trang doanh nghiệp, quy tắc nội dung, checklist pháp lý, lộ trình triển khai |
 | 2026-11-29 | CLAUDE.md | v1.2 | Claude | Thêm liên kết checklist pháp lý website tại mục 6.6 |
 | 2026-11-29 | 01_ChienLuoc/01_LoTrinhKhoiNghiep | v1.0 | Claude | Tạo hướng dẫn khởi nghiệp 24 bước qua 5 giai đoạn, ngân sách, rủi ro, kế hoạch 30 ngày |
